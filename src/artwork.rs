@@ -16,15 +16,28 @@ use crate::{
 
 const ARTWORK_CACHE_FILENAME: &str = "playing_artwork.png";
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Artwork {
+    Available(String),
+    Unavailable,
+}
+
+impl Artwork {
+    pub fn uri(&self) -> Option<&str> {
+        match self {
+            Self::Available(uri) => Some(uri),
+            Self::Unavailable => None,
+        }
+    }
+}
+
 // To cache the playing track's artwork, we extract the picture from the
 // track, then normalize it to a png format. There is only ever a single
 // artwork cached at a time.
-pub fn update_artwork_cache(track: &Track) -> Result<()> {
-    clear_artwork_cache()?;
-
+pub fn update_artwork_cache(track: &Track) -> Result<Artwork> {
     let Some(picture) = extract_artwork(track)? else {
-        // Track has no artwork, which is fine.
-        return Ok(());
+        clear_artwork_cache()?;
+        return Ok(Artwork::Unavailable);
     };
 
     let image = load_from_memory(picture.data())?;
@@ -32,7 +45,7 @@ pub fn update_artwork_cache(track: &Track) -> Result<()> {
 
     image.save_with_format(&path, ImageFormat::Png)?;
 
-    Ok(())
+    Ok(Artwork::Available(path.to_string_lossy().into_owned()))
 }
 
 pub fn clear_artwork_cache() -> Result<()> {
@@ -45,14 +58,20 @@ pub fn clear_artwork_cache() -> Result<()> {
     }
 }
 
-pub fn artwork_uri() -> Option<String> {
-    let path = artwork_cache_path()?.join(ARTWORK_CACHE_FILENAME);
+pub fn cached_artwork() -> Artwork {
+    let Some(path) = artwork_cache_path().map(|path| path.join(ARTWORK_CACHE_FILENAME)) else {
+        return Artwork::Unavailable;
+    };
 
-    path.is_file().then(|| {
-        Url::from_file_path(&path)
-            .expect("cache path must always be a valid file URL path")
-            .to_string()
-    })
+    if !path.is_file() {
+        return Artwork::Unavailable;
+    }
+
+    let uri = Url::from_file_path(&path)
+        .expect("cache path must always be a valid file URL path")
+        .to_string();
+
+    Artwork::Available(uri)
 }
 
 fn artwork_cache_path() -> Option<PathBuf> {

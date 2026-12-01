@@ -1,10 +1,11 @@
 use egui::{Image, TextureFilter, TextureOptions, Ui, Vec2, include_image};
 
-pub fn artwork_ui(ui: &mut Ui, artwork_uri: Option<&str>, width: f32) {
-    let artwork = if let Some(uri) = artwork_uri {
-        Image::from_uri(uri)
-    } else {
-        Image::new(include_image!("../../../assets/icon.png"))
+use crate::artwork::Artwork;
+
+pub fn artwork_ui(ui: &mut Ui, artwork: &Artwork, width: f32) {
+    let artwork = match artwork {
+        Artwork::Available(uri) => Image::from_uri(uri),
+        Artwork::Unavailable => Image::new(include_image!("../../../assets/icon.png")),
     };
 
     ui.add(

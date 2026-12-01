@@ -9,7 +9,7 @@ use std::{
 
 use crate::{
     APP_NAME, GemPlayer,
-    artwork_cache::artwork_uri,
+    artwork::cached_artwork,
     commands::GemCommand,
     player::{Player, get_position},
 };
@@ -29,7 +29,7 @@ struct OSMediaControls {
 }
 
 pub fn update_metadata(controls: &mut MediaControls, player: &Player) -> Result<()> {
-    let artwork_uri = artwork_uri();
+    let artwork = cached_artwork(); // TODO: this should not be a global call.
 
     let metadata = match &player.playing {
         Some(track) => MediaMetadata {
@@ -37,15 +37,9 @@ pub fn update_metadata(controls: &mut MediaControls, player: &Player) -> Result<
             album: track.album.as_deref(),
             artist: track.artist.as_deref(),
             duration: Some(track.duration),
-            cover_url: artwork_uri.as_deref(),
+            cover_url: artwork.uri(),
         },
-        None => MediaMetadata {
-            title: None,
-            album: None,
-            artist: None,
-            duration: None,
-            cover_url: None,
-        },
+        None => MediaMetadata::default(),
     };
 
     controls.set_metadata(metadata)?;

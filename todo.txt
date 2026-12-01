@@ -1,4 +1,5 @@
 General:
+	- add artwork cache debug ui.
 	- update app store description.
 	- rework artwork cache to worker thread style in order to avoid file processing on ui thread.
 
