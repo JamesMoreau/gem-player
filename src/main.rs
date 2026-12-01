@@ -4,7 +4,7 @@
 compile_error!("Gem Player only supports macOS and Windows.");
 
 use crate::{
-    artwork::{Artwork, cached_artwork, clear_artwork_cache, update_artwork_cache},
+    artwork::{cached_artwork, clear_artwork_cache, update_artwork_cache},
     commands::{GemCommand, execute},
     library::{Library, load_library, set_library_directory},
     localization::LanguageSettings,
@@ -745,8 +745,8 @@ pub fn maybe_play_previous(ctx: &Context, gem: &mut GemPlayer) {
 }
 
 fn on_track_change(ctx: &Context, gem: &mut GemPlayer) {
-    if let Artwork::Available(uri) = cached_artwork() {
-        ctx.forget_image(&uri);
+    if let Some(uri) = cached_artwork().uri() {
+        ctx.forget_image(uri);
     }
 
     if let Some(track) = &gem.player.playing {
