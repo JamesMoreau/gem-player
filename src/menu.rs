@@ -1,4 +1,7 @@
-use std::sync::mpsc::{Receiver, channel};
+use std::sync::{
+    Arc,
+    mpsc::{Receiver, channel},
+};
 
 use anyhow::Result;
 use fully_pub::fully_pub;
@@ -21,9 +24,9 @@ struct MenuBar {
 pub fn create_menu() -> (Menu, Receiver<MenuEvent>) {
     let (sender, receiver) = channel();
 
-    MenuEvent::set_event_handler(Some(move |event| {
+    MenuEvent::set_event_handler(Some(Arc::new(move |event| {
         let _ = sender.send(event);
-    }));
+    })));
 
     let menu = Menu::with_items(&[
         #[cfg(target_os = "macos")]

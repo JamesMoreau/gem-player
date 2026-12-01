@@ -37,7 +37,7 @@ pub fn update_metadata(controls: &mut MediaControls, player: &Player) -> Result<
             album: track.album.as_deref(),
             artist: track.artist.as_deref(),
             duration: Some(track.duration),
-            cover_url: artwork.uri(),
+            cover_url: artwork.uri(), // TODO: this should return default image.
         },
         None => MediaMetadata::default(),
     };
