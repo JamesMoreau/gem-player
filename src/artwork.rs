@@ -19,14 +19,14 @@ const ARTWORK_CACHE_FILENAME: &str = "playing_artwork.png";
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Artwork {
     Available(String),
-    Unavailable,
+    Default,
 }
 
 impl Artwork {
     pub fn uri(&self) -> Option<&str> {
         match self {
             Self::Available(uri) => Some(uri),
-            Self::Unavailable => None,
+            Self::Default => None,
         }
     }
 }
@@ -37,7 +37,7 @@ impl Artwork {
 pub fn update_artwork_cache(track: &Track) -> Result<Artwork> {
     let Some(picture) = extract_artwork(track)? else {
         clear_artwork_cache()?;
-        return Ok(Artwork::Unavailable);
+        return Ok(Artwork::Default);
     };
 
     let image = load_from_memory(picture.data())?;
@@ -60,11 +60,11 @@ pub fn clear_artwork_cache() -> Result<()> {
 
 pub fn cached_artwork() -> Artwork {
     let Some(path) = artwork_cache_path().map(|path| path.join(ARTWORK_CACHE_FILENAME)) else {
-        return Artwork::Unavailable;
+        return Artwork::Default;
     };
 
     if !path.is_file() {
-        return Artwork::Unavailable;
+        return Artwork::Default;
     }
 
     let uri = Url::from_file_path(&path)

@@ -5,7 +5,7 @@ use crate::artwork::Artwork;
 pub fn artwork_ui(ui: &mut Ui, artwork: &Artwork, width: f32) {
     let artwork = match artwork {
         Artwork::Available(uri) => Image::from_uri(uri),
-        Artwork::Unavailable => Image::new(include_image!("../../../assets/icon.png")),
+        Artwork::Default => Image::new(include_image!("../../../assets/icon.png")),
     };
 
     ui.add(
