@@ -1,6 +1,5 @@
 use egui::{Image, TextureFilter, TextureOptions, Ui, Vec2};
 
-
 pub fn artwork_ui(ui: &mut Ui, uri: &str, width: f32) {
     ui.add(
         Image::from_uri(uri)
