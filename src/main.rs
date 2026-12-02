@@ -751,8 +751,8 @@ pub fn maybe_play_previous(ctx: &Context, gem: &mut GemPlayer) {
 }
 
 fn on_track_change(ctx: &Context, gem: &mut GemPlayer) {
-    if let Some(uri) = &gem.artwork_cache.playing {
-        ctx.forget_image(uri);
+    if let Some(old_uri) = &gem.artwork_cache.playing {
+        ctx.forget_image(old_uri);
     }
 
     if let Some(track) = &gem.player.playing {

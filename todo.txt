@@ -1,6 +1,7 @@
 General:
 	- update app store description.
 	- rework artwork cache to worker thread style in order to avoid file processing on ui thread.
+	- use temp file in artwork cache.
 
 Linux:
 	- add build script
