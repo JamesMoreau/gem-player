@@ -44,6 +44,7 @@ pub fn update_metadata(controls: &mut MediaControls, player: &Player, artwork_ca
 
     Ok(())
 }
+
 pub fn update_playback(controls: &mut MediaControls, player: &Player) -> Result<()> {
     let backend = player.backend.as_ref();
 
