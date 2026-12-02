@@ -9,7 +9,7 @@ use std::{
 
 use crate::{
     APP_NAME, GemPlayer,
-    artwork::ArtworkCache,
+    artwork_cache::ArtworkCache,
     commands::GemCommand,
     player::{Player, get_position},
 };

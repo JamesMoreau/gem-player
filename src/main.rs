@@ -4,7 +4,7 @@
 compile_error!("Gem Player only supports macOS and Windows.");
 
 use crate::{
-    artwork::ArtworkCache,
+    artwork_cache::ArtworkCache,
     commands::{GemCommand, execute},
     library::{Library, load_library, set_library_directory},
     localization::LanguageSettings,
@@ -68,7 +68,7 @@ use {
 #[cfg(debug_assertions)]
 use crate::ui::debug::debug_window;
 
-mod artwork;
+mod artwork_cache;
 mod commands;
 mod library;
 mod localization;

@@ -1,11 +1,16 @@
 General:
 	- update app store description.
-	- rework artwork cache to worker thread style in order to avoid file processing on ui thread.
-	- use temp file in artwork cache.
 
 Linux:
 	- add build script
 
 Future:
+	- Currently, we manually manage an artwork cache to store pngs that we pass via uri to the os media controls
+		using the souvlaki crate. Apparently, in the 1.0.0 realease of souvlakin this will no longer be necessary
+		and we can just send the raw bytes instead. Which means the cache itself will no longer needed. we also 
+		won't need to implement a worker-style thread for asynchronous image loading / processing.
+
+		https://github.com/Sinono3/souvlaki/issues/62
+
 	- When eframe upgrades to a newer version of winit that doesn't use _CGSSetWindowBackgroundBlurRadius, 
 	we can remove vendor/winit
