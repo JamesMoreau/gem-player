@@ -26,8 +26,10 @@ struct ArtworkCache {
 
 impl ArtworkCache {
     pub fn init() -> Result<Self> {
-        let directory = artwork_cache_path().ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "no project dirs"))?;
-
+        let directory = ProjectDirs::from("", "", APP_NAME)
+            .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "no project dirs"))?
+            .cache_dir()
+            .to_path_buf();
         create_dir_all(&directory)?;
 
         let path = directory.join("default-artwork.png");
@@ -85,10 +87,4 @@ impl ArtworkCache {
     pub fn uri(&self) -> &str {
         self.playing.as_deref().unwrap_or(&self.default)
     }
-}
-
-fn artwork_cache_path() -> Option<PathBuf> {
-    let proj_dirs = ProjectDirs::from("", "", APP_NAME)?;
-
-    Some(proj_dirs.cache_dir().to_path_buf())
 }
