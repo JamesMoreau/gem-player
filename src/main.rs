@@ -4,7 +4,7 @@
 compile_error!("Gem Player only supports macOS and Windows.");
 
 use crate::{
-    artwork::{cached_artwork, clear_artwork_cache, update_artwork_cache},
+    artwork::{ArtworkCache, cached_artwork, clear_artwork_cache, update_artwork_cache},
     commands::{GemCommand, execute},
     library::{Library, load_library, set_library_directory},
     localization::LanguageSettings,
@@ -109,6 +109,8 @@ struct GemPlayer {
     commands: Vec<GemCommand>,
 
     player: Player,
+
+    artwork_cache: ArtworkCache,
 
     nosleep_manager: NoSleepManager,
 
@@ -249,6 +251,8 @@ pub fn init_gem_player(cc: &CreationContext<'_>) -> GemPlayer {
         b.player.set_volume(initial_volume);
     }
 
+    let artwork_cache = ArtworkCache::init().expect("Failed to initialize the artwork cache");
+
     let (menu, menu_receiver) = {
         let (menu, receiver) = create_menu();
 
@@ -341,6 +345,8 @@ pub fn init_gem_player(cc: &CreationContext<'_>) -> GemPlayer {
                 display_bands: vec![0.0; CENTER_FREQUENCIES.len()],
             },
         },
+
+        artwork_cache,
 
         nosleep_manager: NoSleepManager::new(),
 
@@ -760,7 +766,7 @@ fn on_track_change(ctx: &Context, gem: &mut GemPlayer) {
     gem.ui.marquee.reset();
 
     if let OSMediaControlsState::Initialized(osmc) = &mut gem.os_media_controls {
-        if let Err(e) = update_metadata(&mut osmc.controls, &gem.player) {
+        if let Err(e) = update_metadata(&mut osmc.controls, &gem.player, &gem.artwork_cache) {
             error!("Failed to set OS media metadata: {e}");
         }
 

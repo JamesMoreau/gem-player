@@ -100,7 +100,7 @@ pub fn execute(ctx: &Context, gem: &mut GemPlayer, command: GemCommand) {
             stop(&mut gem.player);
 
             if let OSMediaControlsState::Initialized(osmc) = &mut gem.os_media_controls {
-                if let Err(e) = update_metadata(&mut osmc.controls, &gem.player) {
+                if let Err(e) = update_metadata(&mut osmc.controls, &gem.player, &gem.artwork_cache) {
                     error!("{e}");
                 }
 

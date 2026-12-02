@@ -1,11 +1,12 @@
 use std::{
-    fs::{create_dir_all, remove_file},
+    fs::{create_dir_all, remove_file, write},
     io,
     path::PathBuf,
 };
 
 use anyhow::Result;
 use directories::ProjectDirs;
+use fully_pub::fully_pub;
 use image::{ImageFormat, load_from_memory};
 use m3u::Url;
 
@@ -15,6 +16,32 @@ use crate::{
 };
 
 const ARTWORK_CACHE_FILENAME: &str = "playing_artwork.png";
+
+#[fully_pub]
+struct ArtworkCache {
+    default: String,
+}
+
+impl ArtworkCache {
+    pub fn init() -> Result<Self> {
+        let directory = artwork_cache_path()
+            .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "no project dirs"))?;
+
+        create_dir_all(&directory)?;
+
+        let path = directory.join("default-artwork.png");
+
+        if !path.is_file() {
+            write(&path, include_bytes!("../assets/icon.png"))?;
+        }
+
+        let default = Url::from_file_path(&path)
+            .expect("cache path must always be a valid file URL path")
+            .to_string();
+
+        Ok(Self { default })
+    }
+}
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Artwork {
