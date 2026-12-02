@@ -20,12 +20,12 @@ const ARTWORK_CACHE_FILENAME: &str = "playing_artwork.png";
 #[fully_pub]
 struct ArtworkCache {
     default: String,
+    playing: Option<String>,
 }
 
 impl ArtworkCache {
     pub fn init() -> Result<Self> {
-        let directory = artwork_cache_path()
-            .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "no project dirs"))?;
+        let directory = artwork_cache_path().ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "no project dirs"))?;
 
         create_dir_all(&directory)?;
 
@@ -39,7 +39,7 @@ impl ArtworkCache {
             .expect("cache path must always be a valid file URL path")
             .to_string();
 
-        Ok(Self { default })
+        Ok(Self { default, playing: None })
     }
 }
 
@@ -59,8 +59,7 @@ impl Artwork {
 }
 
 // To cache the playing track's artwork, we extract the picture from the
-// track, then normalize it to a png format. There is only ever a single
-// artwork cached at a time.
+// track, then normalize it to a png format.
 pub fn update_artwork_cache(track: &Track) -> Result<Artwork> {
     let Some(picture) = extract_artwork(track)? else {
         clear_artwork_cache()?;
