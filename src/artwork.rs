@@ -55,7 +55,7 @@ impl ArtworkCache {
         };
 
         let image = load_from_memory(picture.data())?;
-        let path = initialize_artwork_cache()?;
+        let path = self.directory.join(ARTWORK_CACHE_FILENAME);
 
         image.save_with_format(&path, ImageFormat::Png)?;
 
@@ -69,7 +69,7 @@ impl ArtworkCache {
     }
 
     pub fn clear(&mut self) -> Result<()> {
-        let path = initialize_artwork_cache()?;
+        let path = self.directory.join(ARTWORK_CACHE_FILENAME);
 
         match remove_file(path) {
             Ok(()) => {}
@@ -91,12 +91,4 @@ fn artwork_cache_path() -> Option<PathBuf> {
     let proj_dirs = ProjectDirs::from("", "", APP_NAME)?;
 
     Some(proj_dirs.cache_dir().to_path_buf())
-}
-
-fn initialize_artwork_cache() -> Result<PathBuf> {
-    let directory = artwork_cache_path().ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "no project dirs"))?;
-
-    create_dir_all(&directory)?;
-
-    Ok(directory.join(ARTWORK_CACHE_FILENAME))
 }
