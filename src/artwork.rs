@@ -19,6 +19,7 @@ const ARTWORK_CACHE_FILENAME: &str = "playing_artwork.png";
 
 #[fully_pub]
 struct ArtworkCache {
+    directory: PathBuf,
     default: String,
     playing: Option<String>,
 }
@@ -39,65 +40,51 @@ impl ArtworkCache {
             .expect("cache path must always be a valid file URL path")
             .to_string();
 
-        Ok(Self { default, playing: None })
+        Ok(Self {
+            directory,
+            default,
+            playing: None,
+        })
     }
-}
 
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Artwork {
-    Available(String),
-    Default,
-}
+    // Extracts the playing track's artwork and normalizes it to PNG.
+    pub fn cache_track(&mut self, track: &Track) -> Result<()> {
+        let Some(picture) = extract_artwork(track)? else {
+            self.playing = None;
+            return Ok(());
+        };
 
-impl Artwork {
-    pub fn uri(&self) -> Option<&str> {
-        match self {
-            Self::Available(uri) => Some(uri),
-            Self::Default => None,
+        let image = load_from_memory(picture.data())?;
+        let path = initialize_artwork_cache()?;
+
+        image.save_with_format(&path, ImageFormat::Png)?;
+
+        self.playing = Some(
+            Url::from_file_path(&path)
+                .expect("cache path must always be a valid file URL path")
+                .to_string(),
+        );
+
+        Ok(())
+    }
+
+    pub fn clear(&mut self) -> Result<()> {
+        let path = initialize_artwork_cache()?;
+
+        match remove_file(path) {
+            Ok(()) => {}
+            Err(e) if e.kind() == io::ErrorKind::NotFound => {}
+            Err(e) => return Err(e.into()),
         }
-    }
-}
 
-// To cache the playing track's artwork, we extract the picture from the
-// track, then normalize it to a png format.
-pub fn cache_track_artwork(track: &Track) -> Result<Artwork> {
-    let Some(picture) = extract_artwork(track)? else {
-        clear_artwork_cache()?;
-        return Ok(Artwork::Default);
-    };
+        self.playing = None;
 
-    let image = load_from_memory(picture.data())?;
-    let path = initialize_artwork_cache()?;
-
-    image.save_with_format(&path, ImageFormat::Png)?;
-
-    Ok(Artwork::Available(path.to_string_lossy().into_owned()))
-}
-
-pub fn clear_artwork_cache() -> Result<()> {
-    let path = initialize_artwork_cache()?;
-
-    match remove_file(path) {
-        Ok(()) => Ok(()),
-        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
-        Err(e) => Err(e.into()),
-    }
-}
-
-pub fn cached_artwork() -> Artwork {
-    let Some(path) = artwork_cache_path().map(|path| path.join(ARTWORK_CACHE_FILENAME)) else {
-        return Artwork::Default;
-    };
-
-    if !path.is_file() {
-        return Artwork::Default;
+        Ok(())
     }
 
-    let uri = Url::from_file_path(&path)
-        .expect("cache path must always be a valid file URL path")
-        .to_string();
-
-    Artwork::Available(uri)
+    pub fn uri(&self) -> &str {
+        self.playing.as_deref().unwrap_or(&self.default)
+    }
 }
 
 fn artwork_cache_path() -> Option<PathBuf> {

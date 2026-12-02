@@ -1,15 +1,9 @@
-use egui::{Image, TextureFilter, TextureOptions, Ui, Vec2, include_image};
+use egui::{Image, TextureFilter, TextureOptions, Ui, Vec2};
 
-use crate::artwork::Artwork;
 
-pub fn artwork_ui(ui: &mut Ui, artwork: &Artwork, width: f32) {
-    let artwork = match artwork {
-        Artwork::Available(uri) => Image::from_uri(uri),
-        Artwork::Default => Image::new(include_image!("../../../assets/icon.png")),
-    };
-
+pub fn artwork_ui(ui: &mut Ui, uri: &str, width: f32) {
     ui.add(
-        artwork
+        Image::from_uri(uri)
             .texture_options(TextureOptions::LINEAR.with_mipmap_mode(Some(TextureFilter::Linear)))
             .show_loading_spinner(false)
             .fit_to_exact_size(Vec2::splat(width))

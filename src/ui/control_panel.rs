@@ -8,7 +8,11 @@ use egui_material_icons::icons::{
 };
 
 use crate::{
-    GemPlayer, artwork::cached_artwork, commands::GemCommand, player::{Player, get_position}, track::{Track, file_type_name}, ui::{
+    GemPlayer,
+    commands::GemCommand,
+    player::{Player, get_position},
+    track::{Track, file_type_name},
+    ui::{
         root::{format_duration_to_mmss, unselectable_label},
         widgets::{
             artwork::artwork_ui,
@@ -16,7 +20,8 @@ use crate::{
             marquee::{Marquee, marquee_ui},
             metadata_chip::MetadataChip,
         },
-    }, visualizer::smooth_bars,
+    },
+    visualizer::smooth_bars,
 };
 
 pub fn control_panel(ui: &mut Ui, gem: &mut GemPlayer) {
@@ -189,7 +194,7 @@ fn now_playing(ui: &mut Ui, gem: &mut GemPlayer, button_size: f32, gap: f32, art
                     strip.empty();
                     strip.cell(|ui| {
                         ui.centered_and_justified(|ui| {
-                            artwork_ui(ui, &cached_artwork(), artwork_width);
+                            artwork_ui(ui, gem.artwork_cache.uri(), artwork_width);
                         });
                     });
                     strip.empty();
