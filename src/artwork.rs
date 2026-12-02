@@ -60,7 +60,7 @@ impl Artwork {
 
 // To cache the playing track's artwork, we extract the picture from the
 // track, then normalize it to a png format.
-pub fn update_artwork_cache(track: &Track) -> Result<Artwork> {
+pub fn cache_track_artwork(track: &Track) -> Result<Artwork> {
     let Some(picture) = extract_artwork(track)? else {
         clear_artwork_cache()?;
         return Ok(Artwork::Default);
