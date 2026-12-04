@@ -21,7 +21,9 @@ Now available on the [App Store](https://apps.apple.com/ca/app/gem-player-music-
 
 # Installation
 
-Download the latest release from the [releases page](https://github.com/JamesMoreau/gem-player/releases)
+- **macOS:** [Mac App Store](https://apps.apple.com/ca/app/gem-player-music-player/id6802773292) or [GitHub Releases](https://github.com/JamesMoreau/gem-player/releases) (.dmg)
+- **Windows:** [GitHub Releases](https://github.com/JamesMoreau/gem-player/releases)
+- **Linux:** WIP
 
 # Support
 
