@@ -4,7 +4,9 @@ An open-source, lightweight music player built in Rust using [egui](https://gith
 
 Now available on the [App Store](https://apps.apple.com/ca/app/gem-player-music-player/id6802773292)!
 
-![kapture](documentation/kapture.gif)
+<p align="center">
+  <img src="documentation/kapture.gif" alt="Gem Player">
+</p>
 
 # Features
 
