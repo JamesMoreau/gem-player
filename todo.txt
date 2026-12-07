@@ -6,7 +6,7 @@ Linux:
 
 Future:
 	- Currently, we manually manage an artwork cache to store pngs that we pass via uri to the os media controls
-		using the souvlaki crate. Apparently, in the 1.0.0 realease of souvlakin this will no longer be necessary
+		using the souvlaki crate. Apparently, in the 1.0.0 realease of souvlaki, this will no longer be necessary
 		and we can just send the raw bytes instead. Which means the cache itself will no longer needed. we also 
 		won't need to implement a worker-style thread for asynchronous image loading / processing.
 
