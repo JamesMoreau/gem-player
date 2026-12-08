@@ -9,14 +9,9 @@ use crate::{
     APP_NAME, GemPlayer, apply_visuals_for_mode,
     library::spawn_library_folder_picker,
     localization::language_label,
-    menu::{create_menu},
+    menu::{create_menu, init_menu, remove_menu},
     resolve_theme_mode,
     ui::{root::unselectable_label, widgets::toggle_switch::toggle},
-};
-
-#[cfg(target_os = "macos")]
-use {
-    crate::menu::{init_menu, remove_menu}
 };
 
 #[cfg(target_os = "windows")]

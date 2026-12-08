@@ -1,5 +1,6 @@
 General:
-	- update app store description.
+	- Switch to using built-in eframe ui for window menu on windows and linux instead of forcing muda.
+		This also gives us more control for say enabling keyboard shortcuts. 
 
 Linux:
 	- add build script
