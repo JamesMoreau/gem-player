@@ -23,8 +23,8 @@ egui_extras = { version = "0.37.0", features = ["all_loaders"] }
 egui_material_icons = "0.9.0"
 egui-toast = "0.23.0"
 env_logger = { version = "0.11.12", default-features = false, features = [
-	"auto-color",
-	"humantime",
+    "auto-color",
+    "humantime",
 ] }
 font-kit = "0.14.3"
 fully_pub = "0.1.5"
