@@ -74,7 +74,7 @@ pub fn setup_os_media_controls(window_handle: WindowHandle<'_>) -> Result<OSMedi
     };
 
     let media_config = PlatformConfig {
-        dbus_name: "gem_player",
+        dbus_name: "com.jamesmoreau.GemPlayer", // TODO: 
         display_name: APP_NAME,
         hwnd,
     };
