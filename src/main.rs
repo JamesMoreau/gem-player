@@ -716,11 +716,16 @@ fn check_for_next_track(ctx: &Context, gem: &mut GemPlayer) {
 }
 
 fn maybe_play_next(ctx: &Context, gem: &mut GemPlayer) {
-    if let Err(e) = play_next(&mut gem.player) {
-        error!("{e}");
-        error_toast(&mut gem.ui.toasts, t!("error_playing_next_track").to_string());
-    } else {
-        on_track_change(ctx, gem);
+    match play_next(&mut gem.player) {
+        Ok(changed) => {
+            if changed {
+                on_track_change(ctx, gem)
+            }
+        }
+        Err(e) => {
+            error!("{e}");
+            error_toast(&mut gem.ui.toasts, t!("error_playing_next_track").to_string());
+        }
     }
 }
 
@@ -750,6 +755,7 @@ pub fn maybe_play_previous(ctx: &Context, gem: &mut GemPlayer) {
 }
 
 fn on_track_change(ctx: &Context, gem: &mut GemPlayer) {
+    info!("on_track_change() called");
     if let Some(old_uri) = &gem.artwork_cache.playing {
         ctx.forget_image(old_uri);
     }
