@@ -1,8 +1,6 @@
 General:
-	- switch to using cargo_toml crate for extracting info from cargo.toml
 	- Switch to using built-in eframe ui for window menu on windows and linux instead of forcing muda.
-		This also gives us more control for say enabling keyboard shortcuts. 
-	- set the entitlments.plist variables using the build.rs
+		This also gives us more control for say enabling keyboard shortcuts.
 
 Linux:
 	- add build script
@@ -20,3 +18,5 @@ Future:
 
 	- When eframe upgrades to a newer version of winit that doesn't use _CGSSetWindowBackgroundBlurRadius, 
 	we can remove vendor/winit
+
+	- set the entitlments.plist variables using the build.rs
