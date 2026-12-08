@@ -4,6 +4,10 @@ General:
 
 Linux:
 	- add build script
+	- update souvlaki metadata to use zbus.
+
+Windows:
+	- set metadata for media controls does not seem to be working.
 
 Future:
 	- Currently, we manually manage an artwork cache to store pngs that we pass via uri to the os media controls
