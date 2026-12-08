@@ -272,9 +272,6 @@ pub fn init_gem_player(cc: &CreationContext<'_>) -> GemPlayer {
             }
         }
 
-        #[cfg(target_os = "linux")]
-        menu.init_for_gtk_window(&gtk_window, Some(&vertical_gtk_box));
-
         #[cfg(target_os = "macos")]
         menu.init_for_nsapp();
 

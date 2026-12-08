@@ -3,11 +3,13 @@ use std::sync::{
     mpsc::{Receiver, channel},
 };
 
-use anyhow::Result;
 use fully_pub::fully_pub;
 use muda::{Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu};
 
 use crate::commands::GemCommand;
+
+#[cfg(any(target_os = "macos", target_os = "windows"))]
+use anyhow::Result;
 
 #[cfg(target_os = "windows")]
 use {crate::resolve_theme_mode, dark_light::Mode, egui::ThemePreference, muda::MenuTheme, std::num::NonZeroIsize};
@@ -92,11 +94,6 @@ pub fn remove_menu(menu: &Menu, hwnd: NonZeroIsize) -> Result<()> {
     Ok(())
 }
 
-#[cfg(target_os = "linux")]
-pub fn remove_menu(menu: &Menu) {
-    todo!();
-}
-
 #[cfg(target_os = "macos")]
 pub fn init_menu(menu: &Menu) -> Result<()> {
     menu.init_for_nsapp();
@@ -114,11 +111,6 @@ pub fn init_menu(menu: &Menu, theme_preference: ThemePreference, hwnd: NonZeroIs
     }
 
     Ok(())
-}
-
-#[cfg(target_os = "linux")]
-pub fn init_menu(menu: &Menu) -> Result<()> {
-    todo!();
 }
 
 #[cfg(target_os = "windows")]
