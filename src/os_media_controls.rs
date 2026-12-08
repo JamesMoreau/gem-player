@@ -8,10 +8,7 @@ use std::{
 };
 
 use crate::{
-    APP_NAME, GemPlayer,
-    artwork_cache::ArtworkCache,
-    commands::GemCommand,
-    player::{Player, get_position},
+    APP_ID, APP_NAME, GemPlayer, artwork_cache::ArtworkCache, commands::GemCommand, player::{Player, get_position},
 };
 
 #[derive(Debug)]
@@ -74,7 +71,7 @@ pub fn setup_os_media_controls(window_handle: WindowHandle<'_>) -> Result<OSMedi
     };
 
     let media_config = PlatformConfig {
-        dbus_name: "com.jamesmoreau.GemPlayer", // TODO: 
+        dbus_name: APP_ID,
         display_name: APP_NAME,
         hwnd,
     };

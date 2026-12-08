@@ -2,10 +2,10 @@ General:
 	- switch to using cargo_toml crate for extracting info from cargo.toml
 	- Switch to using built-in eframe ui for window menu on windows and linux instead of forcing muda.
 		This also gives us more control for say enabling keyboard shortcuts. 
+	- set the entitlments.plist variables using the build.rs
 
 Linux:
 	- add build script
-	- update souvlaki metadata to use zbus.
 
 Windows:
 	- set metadata for media controls does not seem to be working.

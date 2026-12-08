@@ -89,6 +89,8 @@ static GLOBAL: MiMalloc = MiMalloc;
 
 const APP_NAME: &str = "Gem Player";
 
+const APP_ID: &str = env!("APP_ID");
+
 pub const LIBRARY_DIRECTORY_STORAGE_KEY: &str = "library_directory";
 #[cfg(all(target_os = "macos", feature = "app-store"))]
 pub const BOOKMARK_STORAGE_KEY: &str = "security_bookmark";

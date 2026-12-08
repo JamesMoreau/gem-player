@@ -1,7 +1,22 @@
+use cargo_toml::Manifest;
+
 fn main() -> Result<(), ()> {
+    let manifest = Manifest::from_path("Cargo.toml").expect("Could not open Cargo.toml");
+    let app_id = manifest
+        .package()
+        .metadata
+        .as_ref()
+        .and_then(|metadata| metadata.get("bundle"))
+        .and_then(|bundle| bundle.get("identifier"))
+        .and_then(|identifier| identifier.as_str())
+        .expect("Missing package.metadata.bundle.identifier");
+    println!("cargo:rustc-env=APP_ID={app_id}");
+    
     #[cfg(target_os = "windows")]
     windows::build()?;
-
+    
+    println!("cargo:rerun-if-changed=Cargo.toml");
+    
     Ok(())
 }
 
