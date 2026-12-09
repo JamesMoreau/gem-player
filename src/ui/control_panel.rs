@@ -101,6 +101,8 @@ fn volume_control_button(ui: &mut Ui, gem: &mut GemPlayer) {
         .align(RectAlign::RIGHT)
         .gap(4.0)
         .show(|ui| {
+            ui.spacing_mut().slider_width = 86.0;
+
             let volume_slider = Slider::new(&mut volume, 0.0..=1.0).trailing_fill(true).show_value(false);
             let changed = ui.add(volume_slider).changed();
             if changed {
