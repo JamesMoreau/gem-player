@@ -2,6 +2,11 @@ General:
 	- Switch to using built-in eframe ui for window menu on windows and linux instead of forcing muda.
 		This also gives us more control for say enabling keyboard shortcuts.
 
+	- Theme icons not displaying:
+		[2026-12-09T21:29:16Z DEBUG epaint::text::family] No font for '💻' (U+1F4BB) in Proportional: rendering the tofu glyph instead
+		[2026-12-09T21:29:16Z DEBUG epaint::text::family] No font for '🌙' (U+1F319) in Proportional: rendering the tofu glyph instead
+		[2026-12-09T21:29:16Z DEBUG epaint::text::family] No font for '☀' (U+2600) in Proportional: rendering the tofu glyph instead
+
 Linux:
 	- add build script
 
