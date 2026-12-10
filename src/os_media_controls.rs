@@ -8,7 +8,10 @@ use std::{
 };
 
 use crate::{
-    APP_ID, APP_NAME, GemPlayer, artwork_cache::ArtworkCache, commands::GemCommand, player::{Player, get_position},
+    APP_ID, APP_NAME, GemPlayer,
+    artwork_cache::ArtworkCache,
+    commands::GemCommand,
+    player::{Player, get_position},
 };
 
 #[derive(Debug)]
