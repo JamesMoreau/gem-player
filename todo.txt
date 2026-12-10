@@ -5,9 +5,6 @@ General:
 Linux:
 	- add build script
 
-Windows:
-	- set metadata for media controls does not seem to be working.
-
 Future:
 	- Currently, we manually manage an artwork cache to store pngs that we pass via uri to the os media controls
 		using the souvlaki crate. Apparently, in the 1.0.0 realease of souvlaki, this will no longer be necessary
@@ -15,6 +12,10 @@ Future:
 		won't need to implement a worker-style thread for asynchronous image loading / processing.
 
 		https://github.com/Sinono3/souvlaki/issues/62
+
+		Also, on Windows, souvlaki incorrectly converts file:// URLs into filesystem paths using 
+		trim_start_matches("file://"), leaving an invalid leading / before the Windows drive letter.
+
 
 	- When eframe upgrades to a newer version of winit that doesn't use _CGSSetWindowBackgroundBlurRadius, 
 	we can remove vendor/winit
