@@ -122,7 +122,7 @@ struct GemPlayer {
 }
 
 fn main() -> eframe::Result {
-    env_logger::init(); // Log to stderr (if run with `RUST_LOG=debug`).
+    env_logger::init(); // Log to stderr (if run with `RUST_LOG=debug` on macos, `set RUST_LOG=debug` on windows).
     info!("Starting up Gem Player.");
 
     let icon_data = icon_data::from_png_bytes(include_bytes!("../assets/icon.png")).expect("The icon data must be valid");
