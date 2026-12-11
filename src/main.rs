@@ -58,13 +58,6 @@ use std::path::PathBuf;
 #[cfg(all(target_os = "macos", feature = "app-store"))]
 use apple_scoped_bookmarks::Bookmark;
 
-#[cfg(target_os = "windows")]
-use {
-    crate::menu::{init_menu, set_menu_theme},
-    eframe::wgpu::rwh::RawWindowHandle,
-    muda::Menu,
-};
-
 #[cfg(debug_assertions)]
 use crate::ui::debug::debug_window;
 
@@ -258,24 +251,8 @@ pub fn init_gem_player(cc: &CreationContext<'_>) -> GemPlayer {
     let (menu, menu_receiver) = {
         let (menu, receiver) = create_menu();
 
-        #[cfg(target_os = "windows")]
-        match cc.window_handle() {
-            Ok(handle) => {
-                if let RawWindowHandle::Win32(handle) = handle.as_raw() {
-                    if let Err(e) = init_menu(&menu, theme_preference, handle.hwnd) {
-                        error!("Unable to initialize menu: {}", e);
-                    }
-                } else {
-                    error!("Unable to initialize menu: window is not a Win32 window");
-                }
-            }
-            Err(e) => {
-                error!("Unable to get Windows window handle: {}", e);
-            }
-        }
-
         #[cfg(target_os = "macos")]
-        menu.init_for_nsapp();
+        menu.init_for_nsapp(); // TODO: shouldnt this call init_menu() ?
 
         (menu, receiver)
     };
@@ -479,27 +456,6 @@ fn poll_system_theme_change(ctx: &Context, _frame: &mut Frame, gem: &mut GemPlay
 
     if gem.ui.theme_preference == ThemePreference::System {
         apply_visuals_for_mode(ctx, mode);
-
-        #[cfg(target_os = "windows")]
-        apply_menu_theme_for_windows(_frame, &gem.menubar.menu, mode)
-    }
-}
-
-#[cfg(target_os = "windows")]
-fn apply_menu_theme_for_windows(frame: &Frame, menu: &Menu, mode: Mode) {
-    match frame.window_handle() {
-        Ok(handle) => {
-            if let RawWindowHandle::Win32(handle) = handle.as_raw() {
-                if let Err(e) = set_menu_theme(menu, mode, handle.hwnd.get()) {
-                    error!("Unable to update menu theme for Windows: {e}");
-                }
-            } else {
-                error!("Unable to update menu theme: window is not a Win32 window");
-            }
-        }
-        Err(e) => {
-            error!("Unable to get Windows window handle: {e}");
-        }
     }
 }
 
@@ -518,36 +474,7 @@ fn poll_menu_events(gem: &mut GemPlayer) {
 #[cfg(target_os = "windows")]
 fn poll_windows_menu_shortcuts(ctx: &Context, frame: &mut Frame, gem: &mut GemPlayer) {
     let alt_pressed = ctx.input(|i| i.key_pressed(egui::Key::AltLeft) || i.key_pressed(egui::Key::AltRight));
-
-    if !alt_pressed {
-        return;
-    }
-
-    unsafe {
-        let handle = match frame.window_handle() {
-            Ok(handle) => handle,
-            Err(e) => {
-                error!("Unable to get Windows window handle: {}", e);
-                return;
-            }
-        };
-
-        let RawWindowHandle::Win32(handle) = handle.as_raw() else {
-            error!("Unable to toggle menu: window is not a Win32 window");
-            return;
-        };
-
-        let hwnd = handle.hwnd.get();
-        let result = if gem.menubar.menu.is_visible_on_hwnd(hwnd) {
-            gem.menubar.menu.hide_for_hwnd(hwnd)
-        } else {
-            gem.menubar.menu.show_for_hwnd(hwnd)
-        };
-
-        if let Err(e) = result {
-            error!("Unable to toggle menu: {}", e);
-        }
-    }
+    todo!();
 }
 
 fn poll_library_reload(gem: &mut GemPlayer) {

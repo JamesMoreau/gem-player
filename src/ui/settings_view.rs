@@ -17,16 +17,6 @@ use crate::{
 #[cfg(target_os = "macos")]
 use crate::menu::{init_menu, remove_menu};
 
-#[cfg(target_os = "windows")]
-use {
-    crate::{
-        apply_menu_theme_for_windows,
-        menu::{init_menu, remove_menu},
-    },
-    anyhow::bail,
-    eframe::wgpu::rwh::{HasWindowHandle, RawWindowHandle},
-};
-
 pub fn settings_view(ui: &mut Ui, _frame: &mut eframe::Frame, gem: &mut GemPlayer) {
     Frame::new()
         .outer_margin(MarginF32::symmetric(ui.available_width() * (1.0 / 4.0), 32.0))
@@ -67,9 +57,6 @@ pub fn settings_view(ui: &mut Ui, _frame: &mut eframe::Frame, gem: &mut GemPlaye
                 if gem.ui.theme_preference != previous_preference {
                     let mode = resolve_theme_mode(gem.ui.theme_preference);
                     apply_visuals_for_mode(ui.ctx(), mode);
-
-                    #[cfg(target_os = "windows")]
-                    apply_menu_theme_for_windows(_frame, &gem.menubar.menu, mode);
                 }
 
                 ui.add(Separator::default().spacing(divider_spacing));
@@ -90,13 +77,7 @@ pub fn settings_view(ui: &mut Ui, _frame: &mut eframe::Frame, gem: &mut GemPlaye
                         changed |= ui.selectable_value(&mut settings.selected_locale, Some(locale), label).changed();
                     }
 
-                    if changed
-                        && let Err(e) = handle_language_change(
-                            gem,
-                            #[cfg(target_os = "windows")]
-                            _frame,
-                        )
-                    {
+                    if changed && let Err(e) = handle_language_change(gem) {
                         error!("Unable to apply language change: {e}");
                     }
                 });
@@ -180,25 +161,13 @@ pub fn settings_view(ui: &mut Ui, _frame: &mut eframe::Frame, gem: &mut GemPlaye
         });
 }
 
-fn handle_language_change(gem: &mut GemPlayer, #[cfg(target_os = "windows")] frame: &eframe::Frame) -> Result<()> {
+fn handle_language_change(gem: &mut GemPlayer) -> Result<()> {
     gem.ui.language_settings.apply();
-
-    #[cfg(target_os = "windows")]
-    let hwnd = match frame.window_handle()?.as_raw() {
-        RawWindowHandle::Win32(handle) => handle.hwnd,
-        _ => bail!("Window is not a Win32 window"),
-    };
-
-    #[cfg(target_os = "windows")]
-    remove_menu(&gem.menubar.menu, hwnd)?;
 
     #[cfg(target_os = "macos")]
     remove_menu(&gem.menubar.menu);
 
     let (menu, receiver) = create_menu();
-
-    #[cfg(target_os = "windows")]
-    init_menu(&menu, gem.ui.theme_preference, hwnd)?;
 
     #[cfg(target_os = "macos")]
     init_menu(&menu)?;
