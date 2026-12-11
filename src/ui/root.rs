@@ -7,6 +7,9 @@ use egui_toast::Toasts;
 use fully_pub::fully_pub;
 use strum_macros::EnumIter;
 
+#[cfg(any(target_os = "windows", target_os = "linux"))]
+use crate::menu::egui::menu_ui;
+
 use crate::{
     GemPlayer,
     localization::LanguageSettings,
@@ -70,7 +73,7 @@ pub struct UIState {
     debug_menu_open: bool,
 }
 
-pub fn gem_player_ui(ui: &mut Ui, _frame: &mut eframe::Frame, gem: &mut GemPlayer) {
+pub fn gem_player_ui(ui: &mut Ui, frame: &mut eframe::Frame, gem: &mut GemPlayer) {
     CentralPanel::default()
         .frame(Frame::NONE.fill(ui.style().visuals.window_fill()))
         .show(ui, |ui| {
@@ -85,7 +88,18 @@ pub fn gem_player_ui(ui: &mut Ui, _frame: &mut eframe::Frame, gem: &mut GemPlaye
             let navigation_bar_height = 32.0;
             let separator_space = 1.0;
 
-            StripBuilder::new(ui)
+            let mut strip = StripBuilder::new(ui);
+
+            #[cfg(any(target_os = "windows", target_os = "linux"))]
+            {
+                let menu_height = 20.0;
+
+                if gem.show_menu {
+                    strip = strip.size(Size::exact(separator_space)).size(Size::exact(menu_height));
+                }
+            }
+
+            strip
                 .size(Size::exact(separator_space))
                 .size(Size::exact(control_panel_height))
                 .size(Size::exact(separator_space))
@@ -93,6 +107,15 @@ pub fn gem_player_ui(ui: &mut Ui, _frame: &mut eframe::Frame, gem: &mut GemPlaye
                 .size(Size::exact(separator_space))
                 .size(Size::exact(navigation_bar_height))
                 .vertical(|mut strip| {
+                    #[cfg(any(target_os = "windows", target_os = "linux"))]
+                    if gem.show_menu {
+                        strip.cell(|ui| {
+                            ui.add(Separator::default().spacing(separator_space));
+                        });
+
+                        strip.cell(|ui| menu_ui(ui, gem));
+                    }
+
                     strip.cell(|ui| {
                         ui.add(Separator::default().spacing(separator_space));
                     });
@@ -107,7 +130,7 @@ pub fn gem_player_ui(ui: &mut Ui, _frame: &mut eframe::Frame, gem: &mut GemPlaye
                         View::Library => library_view(ui, gem),
                         View::Queue => queue_view(ui, &mut gem.player),
                         View::Playlists => playlists_view(ui, gem),
-                        View::Settings => settings_view(ui, _frame, gem),
+                        View::Settings => settings_view(ui, frame, gem),
                     });
 
                     strip.cell(|ui| {

@@ -8,7 +8,6 @@ use crate::{
     commands::{GemCommand, execute},
     library::{Library, load_library, set_library_directory},
     localization::LanguageSettings,
-    menu::{MenuBar, create_menu},
     nosleep_manager::NoSleepManager,
     os_media_controls::{OSMediaControlsState, poll_media_events, setup_os_media_controls, update_metadata, update_playback},
     player::{get_position, stop},
@@ -40,7 +39,6 @@ use std::{
     collections::HashMap,
     fs::{copy, read},
     mem::take,
-    str::FromStr,
     sync::{
         Arc,
         atomic::Ordering,
@@ -111,7 +109,11 @@ struct GemPlayer {
 
     os_media_controls: OSMediaControlsState,
 
+    #[cfg(target_os = "macos")]
     menubar: MenuBar,
+
+    #[cfg(any(target_os = "windows", target_os = "linux"))]
+    show_menu: bool,
 }
 
 fn main() -> eframe::Result {
@@ -248,11 +250,11 @@ pub fn init_gem_player(cc: &CreationContext<'_>) -> GemPlayer {
 
     let artwork_cache = ArtworkCache::init().expect("Failed to initialize the artwork cache");
 
+    #[cfg(target_os = "macos")]
     let (menu, menu_receiver) = {
         let (menu, receiver) = create_menu();
 
-        #[cfg(target_os = "macos")]
-        menu.init_for_nsapp(); // TODO: shouldnt this call init_menu() ?
+        menu.init_menu();
 
         (menu, receiver)
     };
@@ -328,7 +330,11 @@ pub fn init_gem_player(cc: &CreationContext<'_>) -> GemPlayer {
 
         os_media_controls: OSMediaControlsState::Pending,
 
+        #[cfg(target_os = "macos")]
         menubar: MenuBar { menu, menu_receiver },
+
+        #[cfg(any(target_os = "windows", target_os = "linux"))]
+        show_menu: false,
     }
 }
 
@@ -374,10 +380,12 @@ impl App for GemPlayer {
         poll_library_folder_picker(self);
         poll_library_reload(self);
         poll_media_events(self);
+        
+        #[cfg(target_os = "macos")]
         poll_menu_events(self);
 
-        #[cfg(target_os = "windows")]
-        poll_windows_menu_shortcuts(ctx, frame, self);
+        #[cfg(any(target_os = "windows", target_os = "linux"))]
+        poll_menu_shortcuts(ctx, self);
 
         maybe_initialize_os_media_controls(self, frame);
         check_for_next_track(ctx, self);
@@ -459,6 +467,7 @@ fn poll_system_theme_change(ctx: &Context, _frame: &mut Frame, gem: &mut GemPlay
     }
 }
 
+#[cfg(target_os = "macos")]
 fn poll_menu_events(gem: &mut GemPlayer) {
     let events: Vec<_> = gem.menubar.menu_receiver.try_iter().collect();
 
@@ -471,10 +480,20 @@ fn poll_menu_events(gem: &mut GemPlayer) {
     }
 }
 
-#[cfg(target_os = "windows")]
-fn poll_windows_menu_shortcuts(ctx: &Context, frame: &mut Frame, gem: &mut GemPlayer) {
-    let alt_pressed = ctx.input(|i| i.key_pressed(egui::Key::AltLeft) || i.key_pressed(egui::Key::AltRight));
-    todo!();
+#[cfg(any(target_os = "windows", target_os = "linux"))]
+fn poll_menu_shortcuts(ctx: &Context, gem: &mut GemPlayer) {
+    let (alt_pressed, escape_pressed) = ctx.input(|i| {
+        (
+            i.key_pressed(egui::Key::AltLeft) || i.key_pressed(egui::Key::AltRight),
+            i.key_pressed(egui::Key::Escape),
+        )
+    });
+
+    if alt_pressed {
+        gem.show_menu = !gem.show_menu;
+    } else if escape_pressed {
+        gem.show_menu = false;
+    }
 }
 
 fn poll_library_reload(gem: &mut GemPlayer) {

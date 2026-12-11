@@ -14,7 +14,7 @@ struct MenuBar {
     menu_receiver: Receiver<MenuEvent>,
 }
 
-// Create a native macOS menu using the Muda crate. Custom menu items use
+// Create the native macOS menu using the Muda crate. Custom menu items use
 // GemCommand as their ID, allowing menu events to be forwarded directly
 // into the application's command system.
 pub fn create_menu() -> (Menu, Receiver<MenuEvent>) {
@@ -25,7 +25,6 @@ pub fn create_menu() -> (Menu, Receiver<MenuEvent>) {
     })));
 
     let menu = Menu::with_items(&[
-        #[cfg(target_os = "macos")]
         &Submenu::with_items(
             t!("app"),
             true,
@@ -65,12 +64,10 @@ pub fn create_menu() -> (Menu, Receiver<MenuEvent>) {
     (menu, receiver)
 }
 
-#[cfg(target_os = "macos")]
 pub fn remove_menu(menu: &Menu) {
     menu.remove_for_nsapp();
 }
 
-#[cfg(target_os = "macos")]
 pub fn init_menu(menu: &Menu) {
     menu.init_for_nsapp();
 }

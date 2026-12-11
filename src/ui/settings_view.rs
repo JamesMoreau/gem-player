@@ -9,7 +9,6 @@ use crate::{
     APP_NAME, GemPlayer, apply_visuals_for_mode,
     library::spawn_library_folder_picker,
     localization::language_label,
-    menu::create_menu,
     resolve_theme_mode,
     ui::{root::unselectable_label, widgets::toggle_switch::toggle},
 };
@@ -165,15 +164,17 @@ fn handle_language_change(gem: &mut GemPlayer) -> Result<()> {
     gem.ui.language_settings.apply();
 
     #[cfg(target_os = "macos")]
-    remove_menu(&gem.menubar.menu);
-
-    let (menu, receiver) = create_menu();
-
-    #[cfg(target_os = "macos")]
-    init_menu(&menu)?;
-
-    gem.menubar.menu = menu;
-    gem.menubar.menu_receiver = receiver;
+    {
+        remove_menu(&gem.menubar.menu);
+    
+        let (menu, receiver) = create_menu();
+    
+        #[cfg(target_os = "macos")]
+        init_menu(&menu)?;
+    
+        gem.menubar.menu = menu;
+        gem.menubar.menu_receiver = receiver;
+    }
 
     Ok(())
 }
