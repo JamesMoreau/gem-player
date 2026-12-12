@@ -15,11 +15,6 @@ pub fn menu_ui(ui: &mut Ui, gem: &mut GemPlayer) {
 
         ui.add_space(16.0);
 
-        ui.menu_button(t!("view"), |ui| {
-        });
-
-        ui.add_space(16.0);
-
         ui.menu_button(t!("help"), |ui| {
             if ui.button(t!("report_issue")).clicked() {
                 gem.commands.push(GemCommand::ReportIssue);
