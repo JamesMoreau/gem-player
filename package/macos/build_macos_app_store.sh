@@ -25,7 +25,7 @@ BUNDLE_DIR="target/universal/release/bundle/osx"
 UNIVERSAL_APP="$BUNDLE_DIR/$APP_NAME.app"
 PKG_PATH="$BUNDLE_DIR/gem_player_${APP_VERSION}_macos_app_store.pkg"
 
-ENTITLEMENTS="package/macos/entitlements.plist"
+ENTITLEMENTS="package/macos/private/entitlements.plist"
 PROVISIONING_PROFILE="package/macos/private/appstore.provisionprofile"
 
 # ------------------------------------------------------------------------------

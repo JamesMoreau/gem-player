@@ -5,7 +5,7 @@
 <plist version="1.0">
 <dict>
     <key>com.apple.application-identifier</key>
-    <string>NJXX6CLLB6.com.jamesmoreau.gemplayer</string>
+    <string>TEAM_ID.BUNDLE_IDENTIFIER</string> <!-- Example: ABCDE12345.com.example.product -->
 
     <key>com.apple.security.app-sandbox</key>
     <true/>
