@@ -247,6 +247,8 @@ pub fn init_gem_player(cc: &CreationContext<'_>) -> GemPlayer {
         }
     }
 
+    info!("Set library directory: {:?}", library.directory);
+
     let language_settings = LanguageSettings::new(selected_locale);
     language_settings.apply();
 
@@ -355,7 +357,7 @@ impl App for GemPlayer {
     }
 
     fn save(&mut self, storage: &mut dyn Storage) {
-        #[cfg(any(target_os = "windows", target_os = "linux"))]
+        #[cfg(any(target_os = "windows", target_os = "linux", all(target_os = "macos", not(feature = "app-store"))))]
         if let Some(library_directory) = &self.library.directory {
             storage.set_string(LIBRARY_DIRECTORY_STORAGE_KEY, library_directory.to_string_lossy().to_string());
         }
@@ -558,6 +560,8 @@ fn poll_library_folder_picker(gem: &mut GemPlayer) {
                 error!("Failed to set library directory: {e:#}");
                 error_toast(&mut gem.ui.toasts, t!("failed_to_set_library_directory"));
             }
+
+            info!("Set library directory: {:?}", gem.library.directory);
         }
         Ok(None) => {
             gem.library.folder_picker_receiver = None;

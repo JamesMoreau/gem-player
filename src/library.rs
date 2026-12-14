@@ -47,7 +47,7 @@ struct Library {
 
 pub type LibraryAndPlaylists = (Vec<Track>, Vec<Playlist>);
 
-pub fn setup_library() -> Result<Library> {
+pub fn setup_library() -> Result<Library> { // TODO: call this create_library()? "setup" sounds like it is responsible for populating itself.
     let dirty = Arc::new(AtomicBool::new(false));
 
     let callback_flag = Arc::clone(&dirty);
