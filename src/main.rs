@@ -62,6 +62,9 @@ use {
 #[cfg(all(target_os = "macos", feature = "app-store"))]
 use apple_scoped_bookmarks::Bookmark;
 
+#[cfg(any(target_os = "windows", target_os = "linux"))]
+use egui::Key;
+
 #[cfg(debug_assertions)]
 use crate::ui::debug::debug_window;
 
@@ -492,8 +495,8 @@ fn poll_menu_events(gem: &mut GemPlayer) {
 fn poll_menu_shortcuts(ctx: &Context, gem: &mut GemPlayer) {
     let (alt_pressed, escape_pressed) = ctx.input(|i| {
         (
-            i.key_pressed(egui::Key::AltLeft) || i.key_pressed(egui::Key::AltRight),
-            i.key_pressed(egui::Key::Escape),
+            i.key_released(Key::AltLeft) || i.key_released(Key::AltRight),
+            i.key_pressed(Key::Escape),
         )
     });
 
