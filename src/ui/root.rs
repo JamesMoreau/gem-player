@@ -88,16 +88,20 @@ pub fn gem_player_ui(ui: &mut Ui, frame: &mut eframe::Frame, gem: &mut GemPlayer
             let navigation_bar_height = 32.0;
             let separator_space = 1.0;
 
-            let mut strip = StripBuilder::new(ui);
-
             #[cfg(any(target_os = "windows", target_os = "linux"))]
-            {
-                let menu_height = 20.0;
+            let strip = {
+                let strip = StripBuilder::new(ui);
 
                 if gem.show_menu {
-                    strip = strip.size(Size::exact(separator_space)).size(Size::exact(menu_height));
+                    let menu_height = 20.0;
+                    strip.size(Size::exact(separator_space)).size(Size::exact(menu_height))
+                } else {
+                    strip
                 }
-            }
+            };
+
+            #[cfg(target_os = "macos")]
+            let strip = StripBuilder::new(ui);
 
             strip
                 .size(Size::exact(separator_space))

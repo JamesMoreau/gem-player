@@ -63,11 +63,3 @@ pub fn create_menu() -> (Menu, Receiver<MenuEvent>) {
 
     (menu, receiver)
 }
-
-pub fn remove_menu(menu: &Menu) {
-    menu.remove_for_nsapp();
-}
-
-pub fn init_menu(menu: &Menu) {
-    menu.init_for_nsapp();
-}

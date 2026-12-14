@@ -53,6 +53,12 @@ use visualizer::{CENTER_FREQUENCIES, setup_visualizer_pipeline};
 #[cfg(any(target_os = "windows", target_os = "linux", all(target_os = "macos", not(feature = "app-store"))))]
 use std::path::PathBuf;
 
+#[cfg(target_os = "macos")]
+use {
+    crate::menu::muda::{MenuBar, create_menu},
+    std::str::FromStr,
+};
+
 #[cfg(all(target_os = "macos", feature = "app-store"))]
 use apple_scoped_bookmarks::Bookmark;
 
@@ -254,7 +260,7 @@ pub fn init_gem_player(cc: &CreationContext<'_>) -> GemPlayer {
     let (menu, menu_receiver) = {
         let (menu, receiver) = create_menu();
 
-        menu.init_menu();
+        menu.init_for_nsapp();
 
         (menu, receiver)
     };
@@ -380,7 +386,7 @@ impl App for GemPlayer {
         poll_library_folder_picker(self);
         poll_library_reload(self);
         poll_media_events(self);
-        
+
         #[cfg(target_os = "macos")]
         poll_menu_events(self);
 

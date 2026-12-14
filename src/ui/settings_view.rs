@@ -14,7 +14,7 @@ use crate::{
 };
 
 #[cfg(target_os = "macos")]
-use crate::menu::{init_menu, remove_menu};
+use crate::menu::muda::create_menu;
 
 pub fn settings_view(ui: &mut Ui, _frame: &mut eframe::Frame, gem: &mut GemPlayer) {
     Frame::new()
@@ -165,13 +165,12 @@ fn handle_language_change(gem: &mut GemPlayer) -> Result<()> {
 
     #[cfg(target_os = "macos")]
     {
-        remove_menu(&gem.menubar.menu);
-    
+        gem.menubar.menu.remove_for_nsapp();
+
         let (menu, receiver) = create_menu();
-    
-        #[cfg(target_os = "macos")]
-        init_menu(&menu)?;
-    
+
+        gem.menubar.menu.init_for_nsapp();
+
         gem.menubar.menu = menu;
         gem.menubar.menu_receiver = receiver;
     }
