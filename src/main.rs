@@ -29,7 +29,7 @@ use egui::{
 use egui_toast::Toasts;
 use font_kit::{family_name::FamilyName, handle::Handle, properties::Properties, source::SystemSource};
 use fully_pub::fully_pub;
-use library::setup_library;
+use library::create_library;
 use log::{debug, error, info, warn};
 use mimalloc::MiMalloc;
 use player::{Player, build_audio_backend_from_device, play_next, play_previous};
@@ -212,7 +212,7 @@ pub fn init_gem_player(cc: &CreationContext<'_>) -> GemPlayer {
         }
     }
 
-    let mut library = setup_library().expect("Failed to initialize library.");
+    let mut library = create_library().expect("Failed to initialize library.");
 
     #[cfg(all(target_os = "macos", feature = "app-store"))]
     {
