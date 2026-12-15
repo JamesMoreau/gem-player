@@ -53,8 +53,8 @@ souvlaki = "0.9.3"
 strum = "0.28.0"
 strum_macros = "0.28.0"
 sys-locale = "0.3.2"
-trash = "5.4.0"
-walkdir = "3.1.0"
+trash = "5.4.2"
+walkdir = "3.1.1"
 
 [patch.crates-io]
 winit = { path = "vendor/winit" }
