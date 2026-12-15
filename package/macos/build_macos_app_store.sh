@@ -5,16 +5,16 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
-# Run all build commands from the project root
+# Run all commands from the project root
 cd "$ROOT_DIR"
 
 # Load build environment
-if [[ ! -f "$ROOT_DIR/.env" ]]; then
-    echo "❌ Error: $ROOT_DIR/.env not found."
+if [[ ! -f ".env" ]]; then
+    echo "❌ Error: .env not found in project root."
     exit 1
 fi
 
-source "$ROOT_DIR/.env"
+source ".env"
 
 METADATA=$(cargo metadata --no-deps --format-version 1)
 APP_NAME=$(jq -r '.packages[0].metadata.bundle.name' <<< "$METADATA")
@@ -81,4 +81,3 @@ pkgutil --check-signature "$PKG_PATH"
 echo "🎉 App Store package successfully built and signed!"
 echo "📦 App:     $UNIVERSAL_APP"
 echo "📦 Package: $PKG_PATH"
-
