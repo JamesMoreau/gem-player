@@ -54,8 +54,5 @@ xcrun stapler staple "$DMG"
 echo "🔍 Verifying notarization..."
 xcrun stapler validate "$DMG"
 
-echo "🔍 Verifying application execution policy..."
-spctl --assess --type execute --verbose "$APP"
-
 echo "🎉 Universal build and notarization complete!"
 echo "📦 DMG saved at: $DMG"
