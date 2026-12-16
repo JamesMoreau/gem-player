@@ -2,28 +2,24 @@
 
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
-
-# Run all commands from the project root
-cd "$ROOT_DIR"
+cd "$(dirname "$0")/../.."
 
 # Load build environment
 if [[ ! -f ".env" ]]; then
-    echo "❌ Error: .env not found in project root."
+    echo "❌ Error: .env not found."
     exit 1
 fi
 
+set -a
 source ".env"
+set +a
 
 METADATA=$(cargo metadata --no-deps --format-version 1)
 APP_NAME=$(jq -r '.packages[0].metadata.bundle.name' <<< "$METADATA")
 APP_VERSION=$(jq -r '.packages[0].version' <<< "$METADATA")
-EXECUTABLE_NAME="gem-player"
 
-BUNDLE_DIR="target/universal/release/bundle/osx"
-UNIVERSAL_APP="$BUNDLE_DIR/$APP_NAME.app"
-PKG_PATH="$BUNDLE_DIR/gem_player_${APP_VERSION}_macos_app_store.pkg"
+APP="target/universal/release/bundle/osx/$APP_NAME.app"
+PKG="target/universal/release/bundle/osx/gem_player_${APP_VERSION}_macos_app_store.pkg"
 
 ENTITLEMENTS="package/macos/private/entitlements.plist"
 PROVISIONING_PROFILE="package/macos/private/appstore.provisionprofile"
@@ -37,47 +33,44 @@ cargo bundle --release \
   --target x86_64-apple-darwin \
   --target aarch64-apple-darwin
 
-if [[ ! -d "$UNIVERSAL_APP" ]]; then
-    echo "❌ Error: Expected application bundle not found at $UNIVERSAL_APP"
-    exit 1
+if [[ ! -d "$APP" ]]; then
+  echo "❌ Error: Application bundle not found at $APP"
+  exit 1
 fi
 
 echo "🔍 Verifying universal binary..."
-lipo -info "$UNIVERSAL_APP/Contents/MacOS/$EXECUTABLE_NAME"
+lipo -info "$APP/Contents/MacOS/gem-player"
 
 if [[ ! -f "$PROVISIONING_PROFILE" ]]; then
-    echo "❌ Error: Provisioning profile not found at $PROVISIONING_PROFILE"
-    exit 1
+  echo "❌ Error: Provisioning profile not found at $PROVISIONING_PROFILE"
+  exit 1
 fi
 
 echo "📜 Embedding provisioning profile..."
-cp "$PROVISIONING_PROFILE" \
-  "$UNIVERSAL_APP/Contents/embedded.provisionprofile"
+cp "$PROVISIONING_PROFILE" "$APP/Contents/embedded.provisionprofile"
 
-echo "🔏 Signing the universal app with entitlements..."
+echo "🔏 Signing universal app..."
 codesign --force --options runtime --timestamp \
   --entitlements "$ENTITLEMENTS" \
   --sign "$APP_STORE_SIGNING_IDENTITY" \
-  "$UNIVERSAL_APP"
+  "$APP"
 
 echo "🔍 Verifying app signature..."
-codesign --verify --deep --strict --verbose=2 \
-  "$UNIVERSAL_APP"
+codesign --verify --deep --strict --verbose=2 "$APP"
 
 echo "🔍 Checking app entitlements..."
-codesign --display --entitlements - \
-  "$UNIVERSAL_APP"
+codesign --display --entitlements - "$APP"
 
 echo "📦 Creating installer package..."
 productbuild \
   --sign "$INSTALLER_SIGNING_IDENTITY" \
-  --component "$UNIVERSAL_APP" \
+  --component "$APP" \
   /Applications \
-  "$PKG_PATH"
+  "$PKG"
 
 echo "🔍 Verifying installer signature..."
-pkgutil --check-signature "$PKG_PATH"
+pkgutil --check-signature "$PKG"
 
 echo "🎉 App Store package successfully built and signed!"
-echo "📦 App:     $UNIVERSAL_APP"
-echo "📦 Package: $PKG_PATH"
+echo "📦 App:     $APP"
+echo "📦 Package: $PKG"
