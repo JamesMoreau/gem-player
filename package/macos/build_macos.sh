@@ -26,34 +26,30 @@ EXECUTABLE_NAME="gem-player"
 BUNDLE_DIR="target/universal/release/bundle/osx"
 UNIVERSAL_APP="$BUNDLE_DIR/$APP_NAME.app"
 
+DMG_DIR="target/universal/release/bundle/dmg"
 DMG_FILENAME="gem_player_${APP_VERSION}_macos_universal_installer.dmg"
-DMG_PATH="$BUNDLE_DIR/$DMG_FILENAME"
+DMG_PATH="$DMG_DIR/$DMG_FILENAME"
+GENERATED_DMG="$DMG_DIR/$APP_NAME.dmg"
 
 # ------------------------------------------------------------------------------
 
 echo "🚀 Building universal macOS application..."
 cargo bundle --release \
-  --format osx \
   --target x86_64-apple-darwin \
   --target aarch64-apple-darwin
 
-if [[ ! -d "$UNIVERSAL_APP" ]]; then
-    echo "❌ Error: Expected application bundle not found at $UNIVERSAL_APP"
+if [[ ! -f "$GENERATED_DMG" ]]; then
+    echo "❌ Error: Expected DMG not found at $GENERATED_DMG"
     exit 1
 fi
+
+mv "$GENERATED_DMG" "$DMG_PATH"
 
 echo "🔍 Verifying universal binary..."
 lipo -info "$UNIVERSAL_APP/Contents/MacOS/$EXECUTABLE_NAME"
 
 echo "🔍 Verifying app signature..."
 codesign --verify --deep --strict --verbose=2 "$UNIVERSAL_APP"
-
-echo "📦 Creating DMG..."
-dmgbuild \
-  -s package/macos/dmg_build_settings.py \
-  -D app="$UNIVERSAL_APP" \
-  "$APP_NAME Installer" \
-  "$DMG_PATH"
 
 echo "📝 Notarizing the DMG..."
 xcrun notarytool submit "$DMG_PATH" \
