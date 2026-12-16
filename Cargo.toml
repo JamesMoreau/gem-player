@@ -13,8 +13,16 @@ identifier = "com.jamesmoreau.gemplayer"
 icon = ["assets/icon.icns"]
 category = "public.app-category.music"
 
+# Code signing
+apple_signing_p12 = "package/macos/private/developer-id.p12"
+apple_signing_password_env = "APPLE_SIGNING_PASSWORD"
+apple_signing_entitlements = "package/macos/private/entitlements.plist"
+apple_signing_hardened_runtime = true
+apple_signing_timestamp_url = "http://timestamp.apple.com/ts01"
+
 [package.metadata.bundle.osx]
 minimum_system_version = "13.0"
+dmg_background = "package/macos/dmg-background.svg"
 
 [dependencies]
 anyhow = "1.0.105"
