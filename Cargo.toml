@@ -22,7 +22,6 @@ apple_signing_timestamp_url = "http://timestamp.apple.com/ts01"
 
 [package.metadata.bundle.osx]
 minimum_system_version = "13.0"
-dmg_background = "package/macos/dmg-background.svg"
 
 [dependencies]
 anyhow = "1.0.105"
