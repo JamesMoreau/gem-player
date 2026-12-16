@@ -8,13 +8,15 @@ ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 # Run all commands from the project root
 cd "$ROOT_DIR"
 
-# Load build environment
+# Load and export build environment
 if [[ ! -f ".env" ]]; then
     echo "❌ Error: .env not found in project root."
     exit 1
 fi
 
+set -a
 source ".env"
+set +a
 
 METADATA=$(cargo metadata --no-deps --format-version 1)
 APP_NAME=$(jq -r '.packages[0].metadata.bundle.name' <<< "$METADATA")
@@ -43,13 +45,11 @@ fi
 echo "🔍 Verifying universal binary..."
 lipo -info "$UNIVERSAL_APP/Contents/MacOS/$EXECUTABLE_NAME"
 
-echo "🔏 Signing the universal app..."
-codesign --force --options runtime --timestamp \
-  --sign "$SIGNING_IDENTITY" \
-  "$UNIVERSAL_APP"
-
 echo "🔍 Verifying app signature..."
 codesign --verify --deep --strict --verbose=2 "$UNIVERSAL_APP"
+
+echo "🔍 Inspecting app signature..."
+codesign -dvvv "$UNIVERSAL_APP" 2>&1
 
 echo "📦 Creating DMG..."
 dmgbuild \
