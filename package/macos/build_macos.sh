@@ -48,9 +48,6 @@ lipo -info "$UNIVERSAL_APP/Contents/MacOS/$EXECUTABLE_NAME"
 echo "🔍 Verifying app signature..."
 codesign --verify --deep --strict --verbose=2 "$UNIVERSAL_APP"
 
-echo "🔍 Inspecting app signature..."
-codesign -dvvv "$UNIVERSAL_APP" 2>&1
-
 echo "📦 Creating DMG..."
 dmgbuild \
   -s package/macos/dmg_build_settings.py \
