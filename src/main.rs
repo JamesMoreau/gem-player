@@ -50,20 +50,15 @@ use std::{
 use track::{SortBy, SortOrder, Track};
 use visualizer::{CENTER_FREQUENCIES, setup_visualizer_pipeline};
 
-#[cfg(any(target_os = "windows", target_os = "linux", all(target_os = "macos", not(feature = "app-store"))))]
-use std::path::PathBuf;
-
 #[cfg(target_os = "macos")]
 use {
     crate::menu::muda::{MenuBar, create_menu},
+    apple_scoped_bookmarks::Bookmark,
     std::str::FromStr,
 };
 
-#[cfg(all(target_os = "macos", feature = "app-store"))]
-use apple_scoped_bookmarks::Bookmark;
-
 #[cfg(any(target_os = "windows", target_os = "linux"))]
-use egui::Key;
+use {egui::Key, path::PathBuf};
 
 #[cfg(debug_assertions)]
 use crate::ui::debug::debug_window;
@@ -92,7 +87,7 @@ const APP_NAME: &str = "Gem Player";
 const APP_ID: &str = env!("APP_ID");
 
 pub const LIBRARY_DIRECTORY_STORAGE_KEY: &str = "library_directory";
-#[cfg(all(target_os = "macos", feature = "app-store"))]
+#[cfg(target_os = "macos")]
 pub const BOOKMARK_STORAGE_KEY: &str = "security_bookmark";
 pub const THEME_STORAGE_KEY: &str = "theme";
 pub const LANGUAGE_STORAGE_KEY: &str = "language";
@@ -217,7 +212,7 @@ pub fn init_gem_player(cc: &CreationContext<'_>) -> GemPlayer {
 
     let mut library = create_library().expect("Failed to initialize library.");
 
-    #[cfg(all(target_os = "macos", feature = "app-store"))]
+    #[cfg(target_os = "macos")]
     {
         if let Some(storage) = cc.storage
             && let Some(bookmark_string) = storage.get_string(BOOKMARK_STORAGE_KEY)
@@ -232,6 +227,10 @@ pub fn init_gem_player(cc: &CreationContext<'_>) -> GemPlayer {
                     if let Err(e) = set_library_directory(&mut library, &directory) {
                         error!("Failed to restore library directory: {e}");
                     } else {
+                        if access.is_stale() {
+                            warn!("The library bookmark is stale.");
+                        }
+
                         library.access = Some(access);
                     }
                 }
@@ -240,7 +239,7 @@ pub fn init_gem_player(cc: &CreationContext<'_>) -> GemPlayer {
         }
     }
 
-    #[cfg(any(target_os = "windows", target_os = "linux", all(target_os = "macos", not(feature = "app-store"))))]
+    #[cfg(any(target_os = "windows", target_os = "linux"))]
     {
         if let Some(storage) = cc.storage
             && let Some(directory) = storage.get_string(LIBRARY_DIRECTORY_STORAGE_KEY)
@@ -360,12 +359,11 @@ impl App for GemPlayer {
     }
 
     fn save(&mut self, storage: &mut dyn Storage) {
-        #[cfg(any(target_os = "windows", target_os = "linux", all(target_os = "macos", not(feature = "app-store"))))]
         if let Some(library_directory) = &self.library.directory {
             storage.set_string(LIBRARY_DIRECTORY_STORAGE_KEY, library_directory.to_string_lossy().to_string());
         }
 
-        #[cfg(all(target_os = "macos", feature = "app-store"))]
+        #[cfg(target_os = "macos")]
         if let Some(bookmark) = &self.library.bookmark {
             let bookmark_json = serde_json::to_string(bookmark.as_bytes()).expect("Failed to serialize library bookmark");
 

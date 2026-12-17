@@ -21,7 +21,7 @@ use crate::{
     track::{Track, load_tracks_from_directory},
 };
 
-#[cfg(all(target_os = "macos", feature = "app-store"))]
+#[cfg(target_os = "macos")]
 use apple_scoped_bookmarks::{Bookmark, ScopedAccess};
 
 #[fully_pub]
@@ -33,9 +33,9 @@ struct Library {
 
     // On macos it is necessary to create and store a "security-scoped bookmark" to access the
     // same directory across application runs.
-    #[cfg(all(target_os = "macos", feature = "app-store"))]
+    #[cfg(target_os = "macos")]
     bookmark: Option<Bookmark>,
-    #[cfg(all(target_os = "macos", feature = "app-store"))]
+    #[cfg(target_os = "macos")]
     access: Option<ScopedAccess>,
 
     dirty: Arc<AtomicBool>,
@@ -80,9 +80,9 @@ pub fn create_library() -> Result<Library> {
         reload_receiver: None,
 
         folder_picker_receiver: None,
-        #[cfg(all(target_os = "macos", feature = "app-store"))]
+        #[cfg(target_os = "macos")]
         bookmark: None,
-        #[cfg(all(target_os = "macos", feature = "app-store"))]
+        #[cfg(target_os = "macos")]
         access: None,
     })
 }
@@ -114,7 +114,7 @@ pub fn set_library_directory(library: &mut Library, new_directory: &Path) -> Res
         return Ok(());
     }
 
-    #[cfg(all(target_os = "macos", feature = "app-store"))]
+    #[cfg(target_os = "macos")]
     let (bookmark, access) = {
         let bookmark = Bookmark::create(new_directory).context("Failed to create security bookmark")?;
         let access = bookmark.resolve().context("Failed to resolve security bookmark")?;
@@ -141,7 +141,7 @@ pub fn set_library_directory(library: &mut Library, new_directory: &Path) -> Res
     library.directory = Some(new_directory.to_path_buf());
     library.dirty.store(true, Ordering::Relaxed);
 
-    #[cfg(all(target_os = "macos", feature = "app-store"))]
+    #[cfg(target_os = "macos")]
     {
         library.bookmark = Some(bookmark);
         library.access = Some(access);
