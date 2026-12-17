@@ -363,21 +363,31 @@ impl App for GemPlayer {
 
         #[cfg(target_os = "macos")]
         if let Some(security_access) = &self.library.security_access {
-            let bookmark_json = serde_json::to_string(security_access.bookmark.as_bytes()).expect("Failed to serialize library bookmark");
-
-            storage.set_string(BOOKMARK_STORAGE_KEY, bookmark_json);
+            if let Ok(bookmark_json) = serde_json::to_string(security_access.bookmark.as_bytes()) {
+                storage.set_string(BOOKMARK_STORAGE_KEY, bookmark_json);
+            } else {
+                error!("Failed to serialize library bookmark.");
+            }
         }
 
-        let theme_json_string = serde_json::to_string(&self.ui.theme_preference).expect("Failed to serialize theme preference");
-        storage.set_string(THEME_STORAGE_KEY, theme_json_string);
+        if let Ok(theme_json) = serde_json::to_string(&self.ui.theme_preference) {
+            storage.set_string(THEME_STORAGE_KEY, theme_json);
+        } else {
+            error!("Failed to serialize theme preference.");
+        }
 
-        let language_json_string =
-            serde_json::to_string(&self.ui.language_settings.selected_locale).expect("Failed to serialize language preference");
-        storage.set_string(LANGUAGE_STORAGE_KEY, language_json_string);
+        if let Ok(language_json) = serde_json::to_string(&self.ui.language_settings.selected_locale) {
+            storage.set_string(LANGUAGE_STORAGE_KEY, language_json);
+        } else {
+            error!("Failed to serialize language preference.");
+        }
 
         if let Some(backend) = &self.player.backend {
-            let volume_json_string = serde_json::to_string(&backend.player.volume()).expect("Failed to serialize volume");
-            storage.set_string(VOLUME_STORAGE_KEY, volume_json_string);
+            if let Ok(volume_json) = serde_json::to_string(&backend.player.volume()) {
+                storage.set_string(VOLUME_STORAGE_KEY, volume_json)
+            } else {
+                error!("Failed to serialize volume.");
+            }
         }
     }
 
