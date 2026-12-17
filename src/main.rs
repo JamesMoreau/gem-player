@@ -224,14 +224,12 @@ pub fn init_gem_player(cc: &CreationContext<'_>) -> GemPlayer {
                 Ok(access) => {
                     let directory = access.path().to_path_buf();
 
+                    if access.is_stale() {
+                        warn!("The library bookmark is stale.");
+                    }
+
                     if let Err(e) = set_library_directory(&mut library, &directory) {
                         error!("Failed to restore library directory: {e}");
-                    } else {
-                        if access.is_stale() {
-                            warn!("The library bookmark is stale.");
-                        }
-
-                        library.access = Some(access);
                     }
                 }
                 Err(e) => error!("Failed to resolve library bookmark: {e}"),
@@ -364,8 +362,8 @@ impl App for GemPlayer {
         }
 
         #[cfg(target_os = "macos")]
-        if let Some(bookmark) = &self.library.bookmark {
-            let bookmark_json = serde_json::to_string(bookmark.as_bytes()).expect("Failed to serialize library bookmark");
+        if let Some(security_access) = &self.library.security_access {
+            let bookmark_json = serde_json::to_string(security_access.bookmark.as_bytes()).expect("Failed to serialize library bookmark");
 
             storage.set_string(BOOKMARK_STORAGE_KEY, bookmark_json);
         }

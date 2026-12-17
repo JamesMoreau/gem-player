@@ -24,6 +24,15 @@ use crate::{
 #[cfg(target_os = "macos")]
 use apple_scoped_bookmarks::{Bookmark, ScopedAccess};
 
+// On macos it is necessary to create and store a "security-scoped bookmark" to access the
+// same directory across application runs.
+#[cfg(target_os = "macos")]
+#[fully_pub]
+struct SecurityAccess {
+    bookmark: Bookmark,
+    access: ScopedAccess,
+}
+
 #[fully_pub]
 struct Library {
     tracks: Vec<Track>,
@@ -31,12 +40,8 @@ struct Library {
 
     directory: Option<PathBuf>,
 
-    // On macos it is necessary to create and store a "security-scoped bookmark" to access the
-    // same directory across application runs.
     #[cfg(target_os = "macos")]
-    bookmark: Option<Bookmark>,
-    #[cfg(target_os = "macos")]
-    access: Option<ScopedAccess>,
+    security_access: Option<SecurityAccess>,
 
     dirty: Arc<AtomicBool>,
     debouncer: Debouncer<RecommendedWatcher>,
@@ -81,9 +86,7 @@ pub fn create_library() -> Result<Library> {
 
         folder_picker_receiver: None,
         #[cfg(target_os = "macos")]
-        bookmark: None,
-        #[cfg(target_os = "macos")]
-        access: None,
+        security_access: None,
     })
 }
 
@@ -143,8 +146,7 @@ pub fn set_library_directory(library: &mut Library, new_directory: &Path) -> Res
 
     #[cfg(target_os = "macos")]
     {
-        library.bookmark = Some(bookmark);
-        library.access = Some(access);
+        library.security_access = Some(SecurityAccess { bookmark, access });
     }
 
     Ok(())
