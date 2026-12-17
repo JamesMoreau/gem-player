@@ -1,5 +1,4 @@
 General:
-	- should sandbox bookmarks just be default?
 
 Linux:
 	- add build script
