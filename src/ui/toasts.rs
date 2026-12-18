@@ -5,11 +5,7 @@ fn add_toast(toasts: &mut Toasts, kind: ToastKind, message: impl Into<egui::Widg
         Toast::new()
             .kind(kind)
             .text(message)
-            .options(
-                ToastOptions::default()
-                    .duration_in_seconds(5.0)
-                    .show_progress(true)
-            ),
+            .options(ToastOptions::default().duration_in_seconds(5.0).show_progress(true)),
     );
 }
 

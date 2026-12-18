@@ -11,13 +11,13 @@ fn main() -> Result<(), ()> {
         .and_then(|identifier| identifier.as_str())
         .expect("Missing package.metadata.bundle.identifier");
     println!("cargo:rustc-env=APP_ID={app_id}");
-    
+
     #[cfg(target_os = "windows")]
     windows::build()?;
-    
+
     println!("cargo:rerun-if-changed=Cargo.toml");
     println!("cargo:rerun-if-changed=locales");
-    
+
     Ok(())
 }
 
