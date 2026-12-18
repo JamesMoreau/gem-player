@@ -58,7 +58,7 @@ use {
 };
 
 #[cfg(any(target_os = "windows", target_os = "linux"))]
-use {egui::Key, path::PathBuf};
+use {egui::Key, std::path::PathBuf};
 
 #[cfg(debug_assertions)]
 use crate::ui::debug::debug_window;
