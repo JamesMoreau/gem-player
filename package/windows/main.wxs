@@ -125,7 +125,7 @@
             </Directory>
 
             <!-- Start Menu shortcuts -->
-            <Directory Id='ProgramMenuFolder'>
+            <Directory Id='CommonProgramsFolder'>
                 <Directory Id='ApplicationProgramsFolder' Name='Gem Player'/>
             </Directory>
 
@@ -139,7 +139,6 @@
             <!-- Start Menu shortcut -->
             <Shortcut
                 Id='ApplicationStartMenuShortcut'
-                Directory='ApplicationProgramsFolder'
                 Name='Gem Player'
                 Description='Gem Player'
                 Target='[APPLICATIONFOLDER]bin\gem-player.exe'
@@ -148,7 +147,6 @@
             <!-- Remove Start Menu directory on uninstall -->
             <RemoveFolder
                 Id='RemoveApplicationProgramsFolder'
-                Directory='ApplicationProgramsFolder'
                 On='uninstall'/>
 
             <RegistryValue
