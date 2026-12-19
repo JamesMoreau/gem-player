@@ -35,4 +35,8 @@ if ($LASTEXITCODE -ne 0) {
     throw "WiX compilation failed with exit code $LASTEXITCODE."
 }
 
+$InstallerPath = Join-Path $RootDir "target\wix\gem-player-$AppVersion-$Target.msi"
+
+Write-Host ""
 Write-Host "Windows build complete!"
+Write-Host "Installer saved at: $InstallerPath"

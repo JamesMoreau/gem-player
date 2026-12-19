@@ -86,6 +86,7 @@
         <Property Id='DiskPrompt' Value='gem-player Installation'/>
 
         <Directory Id='TARGETDIR' Name='SourceDir'>
+
             <Directory Id='$(var.PlatformProgramFilesFolder)' Name='PFiles'>
                 <Directory Id='APPLICATIONFOLDER' Name='Gem Player'>
                     
@@ -110,17 +111,6 @@
                     -->
 
                     <Directory Id='Bin' Name='bin'>
-                        <!-- TODO: Remove? -->
-                        <Component Id='Path' Guid='22A654BE-3FE3-41E5-A1EC-BB6F0FA0CB22' KeyPath='yes'> 
-                            <Environment
-                                Id='PATH'
-                                Name='PATH'
-                                Value='[Bin]'
-                                Permanent='no'
-                                Part='last'
-                                Action='set'
-                                System='yes'/>
-                        </Component>
                         <Component Id='binary0' Guid='*'>
                             <File
                                 Id='exe0'
@@ -130,9 +120,46 @@
                                 KeyPath='yes'/>
                         </Component>
                     </Directory>
+
                 </Directory>
             </Directory>
+
+            <!-- Start Menu shortcuts -->
+            <Directory Id='ProgramMenuFolder'>
+                <Directory Id='ApplicationProgramsFolder' Name='Gem Player'/>
+            </Directory>
+
+            <!-- Desktop shortcut -->
+            <Directory Id='DesktopFolder'/>
+
         </Directory>
+
+        <Component Id='ApplicationShortcuts' Guid='*' Directory='ApplicationProgramsFolder'>
+
+            <!-- Start Menu shortcut -->
+            <Shortcut
+                Id='ApplicationStartMenuShortcut'
+                Directory='ApplicationProgramsFolder'
+                Name='Gem Player'
+                Description='Gem Player'
+                Target='[APPLICATIONFOLDER]bin\gem-player.exe'
+                WorkingDirectory='Bin'/>
+
+            <!-- Remove Start Menu directory on uninstall -->
+            <RemoveFolder
+                Id='RemoveApplicationProgramsFolder'
+                Directory='ApplicationProgramsFolder'
+                On='uninstall'/>
+
+            <RegistryValue
+                Root='HKLM'
+                Key='Software\James Moreau\Gem Player'
+                Name='installed'
+                Type='integer'
+                Value='1'
+                KeyPath='yes'/>
+
+        </Component>
 
         <Feature
             Id='Binaries'
@@ -143,6 +170,8 @@
             AllowAdvertise='no'
             Display='expand'
             Absent='disallow'>
+
+            <ComponentRef Id='ApplicationShortcuts'/>
             
             <!--
               Uncomment the following `ComponentRef` tag to add the license
@@ -151,15 +180,6 @@
             <!--<ComponentRef Id='License'/>-->
 
             <ComponentRef Id='binary0'/>
-
-            <Feature
-                Id='Environment'
-                Title='PATH Environment Variable'
-                Description='Add the install location of the [ProductName] executable to the PATH system environment variable. This allows the [ProductName] executable to be called from any location.'
-                Level='1'
-                Absent='allow'>
-                <ComponentRef Id='Path'/>
-            </Feature>
         </Feature>
 
         <SetProperty Id='ARPINSTALLLOCATION' Value='[APPLICATIONFOLDER]' After='CostFinalize'/>
