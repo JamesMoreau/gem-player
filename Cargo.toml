@@ -43,7 +43,6 @@ lofty = "0.26.0"
 log = "0.4.35"
 m3u = "1.0.0"
 mimalloc = "0.1.52"
-muda = "0.22.3"
 nosleep = "0.2.1"
 notify = "9.0.0"
 notify-debouncer-mini = "0.8.0"
@@ -68,6 +67,7 @@ winit = { path = "vendor/winit" }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 apple-scoped-bookmarks = "0.1.0"
+muda = "0.22.3"
 
 [build-dependencies]
 cargo_toml = "1.0.1"
