@@ -130,7 +130,7 @@
             </Directory>
 
             <!-- Desktop shortcut -->
-            <Directory Id='DesktopFolder'/>
+            <Directory Id='CommonDesktopFolder'/>
 
         </Directory>
 
@@ -159,6 +159,25 @@
 
         </Component>
 
+        <Component Id='DesktopShortcut' Guid='*' Directory='CommonDesktopFolder'>
+
+            <Shortcut
+                Id='ApplicationDesktopShortcut'
+                Name='Gem Player'
+                Description='Gem Player'
+                Target='[APPLICATIONFOLDER]bin\gem-player.exe'
+                WorkingDirectory='Bin'/>
+
+            <RegistryValue
+                Root='HKLM'
+                Key='Software\James Moreau\Gem Player'
+                Name='desktopShortcut'
+                Type='integer'
+                Value='1'
+                KeyPath='yes'/>
+
+        </Component>
+
         <Feature
             Id='Binaries'
             Title='Application'
@@ -178,6 +197,17 @@
             <!--<ComponentRef Id='License'/>-->
 
             <ComponentRef Id='binary0'/>
+
+            <Feature
+                Id='DesktopShortcutFeature'
+                Title='Desktop shortcut'
+                Description='Create a Gem Player shortcut on the desktop.'
+                Level='2'
+                Absent='allow'>
+
+                <ComponentRef Id='DesktopShortcut'/>
+
+            </Feature>
         </Feature>
 
         <SetProperty Id='ARPINSTALLLOCATION' Value='[APPLICATIONFOLDER]' After='CostFinalize'/>
