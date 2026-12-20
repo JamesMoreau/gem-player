@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='windows-1252'?>
+<?xml version="1.0" encoding="utf-8"?>
 <!--
   Copyright (C) 2017 Christopher R. Field.
 
@@ -16,262 +16,174 @@
 -->
 
 <!--
-  The "cargo wix" subcommand provides a variety of predefined variables available
-  for customization of this template. The values for each variable are set at
-  installer creation time. The following variables are available:
+  Cargo-wix predefined variables:
 
-  TargetTriple      = The rustc target triple name.
-  TargetEnv         = The rustc target environment. This is typically either
-                      "msvc" or "gnu" depending on the toolchain downloaded and
-                      installed.
-  TargetVendor      = The rustc target vendor. This is typically "pc", but Rust
-                      does support other vendors, like "uwp".
-  CargoTargetBinDir = The complete path to the directory containing the
-                      binaries (exes) to include. The default would be
-                      "target\release\". If an explicit rustc target triple is
-                      used, i.e. cross-compiling, then the default path would
-                      be "target\<CARGO_TARGET>\<CARGO_PROFILE>",
-                      where "<CARGO_TARGET>" is replaced with the "CargoTarget"
-                      variable value and "<CARGO_PROFILE>" is replaced with the
-                      value from the "CargoProfile" variable. This can also
-                      be overridden manually with the "target-bin-dir" flag.
-  CargoTargetDir    = The path to the directory for the build artifacts, i.e.
-                      "target".
-  CargoProfile      = The cargo profile used to build the binaries
-                      (usually "debug" or "release").
-  Version           = The version for the installer. The default is the
-                      "Major.Minor.Fix" semantic versioning number of the Rust
-                      package.
+  TargetTriple      = Rust target triple.
+  TargetEnv         = Rust target environment.
+  TargetVendor      = Rust target vendor.
+  CargoTargetBinDir = Directory containing the compiled binaries.
+  CargoTargetDir    = Cargo target directory.
+  CargoProfile      = Cargo build profile.
+  Version           = Package version.
 -->
 
 <!--
-  Please do not remove these pre-processor If-Else blocks. These are used with
-  the `cargo wix` subcommand to automatically determine the installation
-  destination for 32-bit versus 64-bit installers. Removal of these lines will
-  cause installation errors.
+  Preserve these preprocessor blocks. They select the appropriate
+  Program Files directory for 32-bit versus 64-bit installers.
 -->
-<?if $(sys.BUILDARCH) = x64 or $(sys.BUILDARCH) = arm64 ?>
-    <?define PlatformProgramFilesFolder = "ProgramFiles64Folder" ?>
-<?else ?>
-    <?define PlatformProgramFilesFolder = "ProgramFilesFolder" ?>
-<?endif ?>
+<?if $(sys.BUILDARCH) = x64 or $(sys.BUILDARCH) = arm64?>
+    <?define PlatformProgramFilesFolder = "ProgramFiles64Folder"?>
+<?else?>
+    <?define PlatformProgramFilesFolder = "ProgramFilesFolder"?>
+<?endif?>
 
-<Wix xmlns='http://schemas.microsoft.com/wix/2006/wi'>
+<Wix
+    xmlns="http://wixtoolset.org/schemas/v4/wxs"
+    xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
 
-    <Product
-        Id='*'
-        Name='Gem Player'
-        UpgradeCode='017C77CB-BF4E-41FB-A7AC-53929169A368'
-        Manufacturer='James Moreau'
-        Language='1033'
-        Codepage='1252'
-        Version='$(var.Version)'>
+    <Package
+        Name="Gem Player"
+        Manufacturer="James Moreau"
+        Version="$(var.Version)"
+        UpgradeCode="017C77CB-BF4E-41FB-A7AC-53929169A368"
+        Language="1033"
+        InstallerVersion="500"
+        Scope="perMachine">
 
-        <Package Id='*'
-            Keywords='Installer'
-            Description='A lightweight music player.'
-            Manufacturer='James Moreau'
-            InstallerVersion='450'
-            Languages='1033'
-            Compressed='yes'
-            InstallScope='perMachine'
-            SummaryCodepage='1252'
-            />
+        <SummaryInformation Description="A lightweight music player." />
 
         <MajorUpgrade
-            Schedule='afterInstallInitialize'
-            DowngradeErrorMessage='A newer version of [ProductName] is already installed. Setup will now exit.'/>
+            Schedule="afterInstallInitialize"
+            DowngradeErrorMessage="A newer version of [ProductName] is already installed. Setup will now exit." />
 
-        <Media Id='1' Cabinet='media1.cab' EmbedCab='yes' DiskPrompt='CD-ROM #1'/>
-        <Property Id='DiskPrompt' Value='gem-player Installation'/>
+        <MediaTemplate EmbedCab="yes" />
 
-        <Directory Id='TARGETDIR' Name='SourceDir'>
+        <!-- Application icon -->
+        <Icon
+            Id="GemPlayerIcon"
+            SourceFile="package/windows/icon.ico" />
 
-            <Directory Id='$(var.PlatformProgramFilesFolder)' Name='PFiles'>
-                <Directory Id='APPLICATIONFOLDER' Name='Gem Player'>
-                    
-                    <!--
-                      Enabling the license sidecar file in the installer is a four step process:
+        <Property
+            Id="ARPPRODUCTICON"
+            Value="GemPlayerIcon" />
 
-                      1. Uncomment the `Component` tag and its contents.
-                      2. Change the value for the `Source` attribute in the `File` tag to a path
-                         to the file that should be included as the license sidecar file. The path
-                         can, and probably should be, relative to this file.
-                      3. Change the value for the `Name` attribute in the `File` tag to the
-                         desired name for the file when it is installed alongside the `bin` folder
-                         in the installation directory. This can be omitted if the desired name is
-                         the same as the file name.
-                      4. Uncomment the `ComponentRef` tag with the Id attribute value of "License"
-                         further down in this file.
-                    -->
-                    <!--
-                    <Component Id='License' Guid='*'>
-                        <File Id='LicenseFile' Name='ChangeMe' DiskId='1' Source='C:\Path\To\File' KeyPath='yes'/>
+        <Property
+            Id="ARPHELPLINK"
+            Value="https://github.com/JamesMoreau/gem-player" />
+
+        <Property
+            Id="ARPINSTALLLOCATION"
+            Value="[INSTALLFOLDER]" />
+
+        <!-- Installation directories -->
+        <StandardDirectory Id="$(var.PlatformProgramFilesFolder)">
+            <Directory
+                Id="INSTALLFOLDER"
+                Name="Gem Player">
+
+                <Directory
+                    Id="BinFolder"
+                    Name="bin">
+
+                    <Component
+                        Id="ApplicationExecutable"
+                        Guid="*">
+
+                        <File
+                            Id="GemPlayerExe"
+                            Source="$(var.CargoTargetBinDir)\gem-player.exe"
+                            KeyPath="yes" />
+
                     </Component>
-                    -->
-
-                    <Directory Id='Bin' Name='bin'>
-                        <Component Id='binary0' Guid='*'>
-                            <File
-                                Id='exe0'
-                                Name='gem-player.exe'
-                                DiskId='1'
-                                Source='$(var.CargoTargetBinDir)\gem-player.exe'
-                                KeyPath='yes'/>
-                        </Component>
-                    </Directory>
 
                 </Directory>
             </Directory>
+        </StandardDirectory>
 
-            <!-- Start Menu shortcuts -->
-            <Directory Id='CommonProgramsFolder'>
-                <Directory Id='ApplicationProgramsFolder' Name='Gem Player'/>
+        <!-- Start Menu shortcut -->
+        <StandardDirectory Id="ProgramMenuFolder">
+            <Directory
+                Id="ApplicationProgramsFolder"
+                Name="Gem Player">
+
+                <Component
+                    Id="StartMenuShortcut"
+                    Guid="*">
+
+                    <Shortcut
+                        Id="ApplicationStartMenuShortcut"
+                        Name="Gem Player"
+                        Description="Gem Player"
+                        Target="[#GemPlayerExe]"
+                        WorkingDirectory="BinFolder"
+                        Icon="GemPlayerIcon" />
+
+                    <RemoveFolder
+                        Id="RemoveApplicationProgramsFolder"
+                        On="uninstall" />
+
+                    <RegistryValue
+                        Root="HKLM"
+                        Key="Software\James Moreau\Gem Player"
+                        Name="installed"
+                        Type="integer"
+                        Value="1"
+                        KeyPath="yes" />
+
+                </Component>
             </Directory>
+        </StandardDirectory>
 
-            <!-- Desktop shortcut -->
-            <Directory Id='CommonDesktopFolder'/>
+        <!-- Desktop shortcut -->
+        <StandardDirectory Id="DesktopFolder">
+            <Component
+                Id="DesktopShortcut"
+                Guid="*">
 
-        </Directory>
+                <Shortcut
+                    Id="ApplicationDesktopShortcut"
+                    Name="Gem Player"
+                    Description="Gem Player"
+                    Target="[#GemPlayerExe]"
+                    WorkingDirectory="BinFolder"
+                    Icon="GemPlayerIcon" />
 
-        <Component Id='ApplicationShortcuts' Guid='*' Directory='ApplicationProgramsFolder'>
+                <RegistryValue
+                    Root="HKLM"
+                    Key="Software\James Moreau\Gem Player"
+                    Name="desktopShortcut"
+                    Type="integer"
+                    Value="1"
+                    KeyPath="yes" />
 
-            <!-- Start Menu shortcut -->
-            <Shortcut
-                Id='ApplicationStartMenuShortcut'
-                Name='Gem Player'
-                Description='Gem Player'
-                Target='[APPLICATIONFOLDER]bin\gem-player.exe'
-                WorkingDirectory='Bin'/>
+            </Component>
+        </StandardDirectory>
 
-            <!-- Remove Start Menu directory on uninstall -->
-            <RemoveFolder
-                Id='RemoveApplicationProgramsFolder'
-                On='uninstall'/>
-
-            <RegistryValue
-                Root='HKLM'
-                Key='Software\James Moreau\Gem Player'
-                Name='installed'
-                Type='integer'
-                Value='1'
-                KeyPath='yes'/>
-
-        </Component>
-
-        <Component Id='DesktopShortcut' Guid='*' Directory='CommonDesktopFolder'>
-
-            <Shortcut
-                Id='ApplicationDesktopShortcut'
-                Name='Gem Player'
-                Description='Gem Player'
-                Target='[APPLICATIONFOLDER]bin\gem-player.exe'
-                WorkingDirectory='Bin'/>
-
-            <RegistryValue
-                Root='HKLM'
-                Key='Software\James Moreau\Gem Player'
-                Name='desktopShortcut'
-                Type='integer'
-                Value='1'
-                KeyPath='yes'/>
-
-        </Component>
-
+        <!-- Features -->
         <Feature
-            Id='Binaries'
-            Title='Application'
-            Description='Installs all binaries and the license.'
-            Level='1'
-            ConfigurableDirectory='APPLICATIONFOLDER'
-            AllowAdvertise='no'
-            Display='expand'
-            Absent='disallow'>
+            Id="Application"
+            Title="Gem Player"
+            Description="Installs Gem Player."
+            Level="1"
+            Absent="disallow">
 
-            <ComponentRef Id='ApplicationShortcuts'/>
-            
-            <!--
-              Uncomment the following `ComponentRef` tag to add the license
-              sidecar file to the installer.
-            -->
-            <!--<ComponentRef Id='License'/>-->
-
-            <ComponentRef Id='binary0'/>
+            <ComponentRef Id="ApplicationExecutable" />
+            <ComponentRef Id="StartMenuShortcut" />
 
             <Feature
-                Id='DesktopShortcutFeature'
-                Title='Desktop shortcut'
-                Description='Create a Gem Player shortcut on the desktop.'
-                Level='2'
-                Absent='allow'>
+                Id="DesktopShortcutFeature"
+                Title="Desktop Shortcut"
+                Description="Create a shortcut to Gem Player on the desktop."
+                Level="2"
+                Absent="allow">
 
-                <ComponentRef Id='DesktopShortcut'/>
+                <ComponentRef Id="DesktopShortcut" />
 
             </Feature>
         </Feature>
 
-        <SetProperty Id='ARPINSTALLLOCATION' Value='[APPLICATIONFOLDER]' After='CostFinalize'/>
+        <!-- Installer interface -->
+        <ui:WixUI Id="WixUI_FeatureTree" />
 
-        
-        <!--
-          Uncomment the following `Icon` and `Property` tags to change the product icon.
-
-          The product icon is the graphic that appears in the Add/Remove
-          Programs control panel for the application.
-        -->
-        <!--<Icon Id='ProductICO' SourceFile='wix\Product.ico'/>-->
-        <!--<Property Id='ARPPRODUCTICON' Value='ProductICO' />-->
-
-        <Property Id='ARPHELPLINK' Value='https://github.com/JamesMoreau/gem-player'/>
-        
-        <UI>
-            <UIRef Id='WixUI_FeatureTree'/>
-            
-            <!--
-              Enabling the EULA dialog in the installer is a three step process:
-
-                1. Comment out or remove the two `Publish` tags that follow the
-                   `WixVariable` tag.
-                2. Uncomment the `<WixVariable Id='WixUILicenseRtf' Value='Path\to\Eula.rft'>` tag further down
-                3. Replace the `Value` attribute of the `WixVariable` tag with
-                   the path to a RTF file that will be used as the EULA and
-                   displayed in the license agreement dialog.
-            -->
-            <Publish Dialog='WelcomeDlg' Control='Next' Event='NewDialog' Value='CustomizeDlg' Order='99'>1</Publish>
-            <Publish Dialog='CustomizeDlg' Control='Back' Event='NewDialog' Value='WelcomeDlg' Order='99'>1</Publish>
-
-        </UI>
-
-        
-        <!--
-          Enabling the EULA dialog in the installer requires uncommenting
-          the following `WixUILicenseRTF` tag and changing the `Value`
-          attribute.
-        -->
-        <!-- <WixVariable Id='WixUILicenseRtf' Value='Relative\Path\to\Eula.rtf'/> -->
-
-        
-        <!--
-          Uncomment the next `WixVariable` tag to customize the installer's
-          Graphical User Interface (GUI) and add a custom banner image across
-          the top of each screen. See the WiX Toolset documentation for details
-          about customization.
-
-          The banner BMP dimensions are 493 x 58 pixels.
-        -->
-        <!--<WixVariable Id='WixUIBannerBmp' Value='wix\Banner.bmp'/>-->
-
-        
-        <!--
-          Uncomment the next `WixVariable` tag to customize the installer's
-          Graphical User Interface (GUI) and add a custom image to the first
-          dialog, or screen. See the WiX Toolset documentation for details about
-          customization.
-
-          The dialog BMP dimensions are 493 x 312 pixels.
-        -->
-        <!--<WixVariable Id='WixUIDialogBmp' Value='wix\Dialog.bmp'/>-->
-
-    </Product>
-
+    </Package>
 </Wix>

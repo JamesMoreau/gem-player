@@ -17,6 +17,7 @@ fn main() -> Result<(), ()> {
 
     println!("cargo:rerun-if-changed=Cargo.toml");
     println!("cargo:rerun-if-changed=locales");
+    println!("cargo:rerun-if-changed=assets/icon.png");
 
     Ok(())
 }
@@ -24,13 +25,13 @@ fn main() -> Result<(), ()> {
 #[cfg(target_os = "windows")]
 mod windows {
     use ico::{IconDir, IconDirEntry, IconImage, ResourceType};
-    use std::{env, fs::File, path::Path};
+    use std::{fs::File, path::Path};
 
     pub fn build() -> Result<(), ()> {
         let png_path = Path::new("assets/icon.png");
-        let ico_path = Path::new(&env::var("OUT_DIR").unwrap()).join("icon.ico");
+        let ico_path = Path::new("package/windows/icon.ico");
 
-        if let Err(e) = convert_png_to_ico(png_path, &ico_path) {
+        if let Err(e) = convert_png_to_ico(png_path, ico_path) {
             eprintln!("⚠️ Failed to convert PNG to ICO: {e}");
             return Err(());
         }
