@@ -71,9 +71,10 @@
             Id="ARPHELPLINK"
             Value="https://github.com/JamesMoreau/gem-player" />
 
-        <Property
+        <SetProperty
             Id="ARPINSTALLLOCATION"
-            Value="[INSTALLFOLDER]" />
+            Value="[INSTALLFOLDER]"
+            After="CostFinalize"/>
 
         <!-- Installation directories -->
         <StandardDirectory Id="$(var.PlatformProgramFilesFolder)">
@@ -165,7 +166,7 @@
             Title="Gem Player"
             Description="Installs Gem Player."
             Level="1"
-            Absent="disallow">
+            AllowAbsent="no">
 
             <ComponentRef Id="ApplicationExecutable" />
             <ComponentRef Id="StartMenuShortcut" />
@@ -175,7 +176,7 @@
                 Title="Desktop Shortcut"
                 Description="Create a shortcut to Gem Player on the desktop."
                 Level="2"
-                Absent="allow">
+                AllowAbsent="yes">
 
                 <ComponentRef Id="DesktopShortcut" />
 

@@ -45,7 +45,8 @@ if ($LASTEXITCODE -ne 0) {
     throw "WiX compilation failed with exit code $LASTEXITCODE."
 }
 
-$InstallerPath = Join-Path $RootDir "target\wix\$PackageName-$AppVersion-$Target.msi"
+$InstallerArchitecture = if ($Target.StartsWith("x86_64")) { "x86_64" } else { "aarch64" }
+$InstallerPath = Join-Path $RootDir "target\wix\gem-player-$AppVersion-$InstallerArchitecture.msi"
 
 if (-not (Test-Path $InstallerPath)) {
     throw "Installer was not found at: $InstallerPath"
